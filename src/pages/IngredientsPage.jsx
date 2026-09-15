@@ -1,0 +1,15 @@
+import {useCallback,useEffect,useState} from 'react';
+import {Plus,RefreshCw} from 'lucide-react';
+import api from '../services/api';
+import DataTable from '../components/DataTable';
+import {Badge,ErrorState,Field,Modal,PageHeader} from '../components/UI';
+import {useToast} from '../context/ToastContext';
+const UNITS=['mg','g','kg','ml','l','pcs','dozen'];
+const message=e=>e?.response?.data?.message||e?.response?.data?.errors?.map(x=>x.msg).join(', ')||e?.message||'Request failed';
+export default function IngredientsPage(){
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[open,setOpen]=useState(false),[saving,setSaving]=useState(false),[form,setForm]=useState({name:'',baseUnit:'g'}); const {push}=useToast();
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await api.get('/ingredients');setRows(r.data?.data?.ingredients||[])}catch(e){setError(message(e))}finally{setLoading(false)}},[]); useEffect(()=>{load()},[load]);
+ async function submit(e){e.preventDefault();if(saving)return;setSaving(true);try{await api.post('/ingredients',{name:form.name.trim(),baseUnit:form.baseUnit});setOpen(false);setForm({name:'',baseUnit:'g'});await load();push('Ingredient created','success')}catch(e){push(message(e),'error')}finally{setSaving(false)}}
+ const columns=[{key:'name',label:'Ingredient'},{key:'baseUnit',label:'Base Unit'},{key:'stock',label:'Available Stock',render:r=>`${r.stock??0} ${r.baseUnit||''}`},{key:'active',label:'Status',render:r=><Badge>{r.active===false?'INACTIVE':'ACTIVE'}</Badge>}];
+ return <><PageHeader title="Ingredients" description="Ingredient master and live stock used by recipes and production." actions={<div className="button-cluster"><button className="btn" onClick={load}><RefreshCw size={16}/>Refresh</button><button className="btn btn-primary" onClick={()=>{setForm({name:'',baseUnit:'g'});setOpen(true)}}><Plus size={16}/>Add Ingredient</button></div>}/><section className="panel"><div className="panel-head"><div><h2>Ingredient Master</h2><p>Units and stock come from the backend.</p></div><span className="record-count">{rows.length} records</span></div>{error?<ErrorState message={error} onRetry={load}/>:<DataTable columns={columns} rows={rows} loading={loading} emptyTitle="No ingredients found"/>}</section>{open&&<Modal title="Add Ingredient" onClose={()=>{if(!saving){setOpen(false);setForm({name:'',baseUnit:'g'})}}} footer={<><button className="btn" disabled={saving} onClick={()=>setOpen(false)}>Cancel</button><button className="btn btn-primary" form="ingredient-form" disabled={saving}>{saving?'Saving…':'Save Ingredient'}</button></>}><form id="ingredient-form" className="form-grid" onSubmit={submit}><Field label="Ingredient name" full><input required minLength="2" maxLength="120" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></Field><Field label="Base unit"><select value={form.baseUnit} onChange={e=>setForm({...form,baseUnit:e.target.value})}>{UNITS.map(u=><option key={u}>{u}</option>)}</select></Field></form></Modal>}</>;
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="title desc">
+  <title id="title">Food image placeholder</title>
+  <desc id="desc">Neutral placeholder used when a food image is unavailable.</desc>
+  <rect width="320" height="180" rx="16" fill="#f4f6f8"/>
+  <circle cx="160" cy="82" r="42" fill="#eef3ff" stroke="#d8e2fb" stroke-width="2"/>
+  <path d="M132 83h56M140 68c5 7 7 13 7 20m13-20c5 7 7 13 7 20m13-20c5 7 7 13 7 20" fill="none" stroke="#2453b8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M128 99h64" fill="none" stroke="#2453b8" stroke-width="5" stroke-linecap="round"/>
+  <text x="160" y="148" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="600" fill="#667085">Image unavailable</text>
+</svg>
