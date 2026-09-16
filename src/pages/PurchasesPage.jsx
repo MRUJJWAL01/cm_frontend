@@ -15,9 +15,9 @@ export default function PurchasesPage(){
  useEffect(()=>{load()},[load]);
  const columns=[
   {key:'purchaseNo',label:'Purchase No.'},{key:'supplier',label:'Supplier',render:r=>r.supplier?.company||r.supplier?.name||'—'},
-  {key:'items',label:'Items',render:r=>r.items?.length||0},{key:'total',label:'Total',render:r=>formatCurrency(r.total)},
+  {key:'purchaseType',label:'Type',render:r=>(r.purchaseType||'OTHER').replaceAll('_',' ')},{key:'invoiceNo',label:'Bill No.',render:r=>r.invoiceNo||'—'},{key:'items',label:'Items',render:r=>r.items?.length||0},{key:'total',label:'Total',render:r=>formatCurrency(r.total)},
   {key:'status',label:'Status',render:r=><Badge>{r.status}</Badge>},{key:'purchaseDate',label:'Purchase Date',render:r=>formatDate(r.purchaseDate)},
   {key:'actions',label:'Actions',render:r=><Link className="btn btn-sm" to={`/purchases/${r.id}`}><Eye size={15}/>View</Link>}
  ];
- return <><PageHeader title="Purchases" description="Receive food purchases from active suppliers. Inventory and final totals are committed by the backend." actions={<><button className="btn" onClick={load}><RefreshCw size={16}/>Refresh</button>{canCreate&&<Link className="btn btn-primary" to="/purchases/new"><Plus size={16}/>New Purchase</Link>}</>}/><section className="panel"><div className="panel-head"><div><h2>Purchase receipts</h2><p>Live PostgreSQL-backed purchase records</p></div><span className="record-count">{rows.length} records</span></div>{error?<ErrorState message={error} onRetry={load}/>:<DataTable columns={columns} rows={rows} loading={loading} emptyTitle="No purchases found"/>}</section></>;
+ return <><PageHeader title="Purchases" description="Supplier bills and daily purchase entries." actions={<><button className="btn" onClick={load}><RefreshCw size={16}/>Refresh</button>{canCreate&&<Link className="btn btn-primary" to="/purchases/new"><Plus size={16}/>New Purchase</Link>}</>}/><section className="panel"><div className="panel-head"><div><h2>Purchase bills</h2><p>Supplier purchase history</p></div><span className="record-count">{rows.length} records</span></div>{error?<ErrorState message={error} onRetry={load}/>:<DataTable columns={columns} rows={rows} loading={loading} emptyTitle="No purchases found"/>}</section></>;
 }

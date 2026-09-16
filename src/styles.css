@@ -177,3 +177,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .panel .table-shell table{margin:0}
 .panel .state-box,.panel .empty-state{margin-inline:-20px;margin-bottom:-20px}
 @media(max-width:760px){.panel{padding:16px}.panel-head{flex-direction:column}.panel .table-shell{margin-inline:-16px;width:calc(100% + 32px)}.panel .state-box,.panel .empty-state{margin-inline:-16px;margin-bottom:-16px}.toolbar>*{flex:1 1 100%;width:100%}}
+.purchase-item-row-manual{grid-template-columns:minmax(180px,2fr) minmax(130px,1.2fr) 110px 100px 120px 110px 42px;align-items:center}.purchase-items-panel{overflow:hidden}.purchase-items-manual{overflow-x:auto}.purchase-summary label{display:grid;gap:6px;margin:12px 0}.purchase-summary label span{font-size:.82rem;font-weight:700;color:var(--muted,#64748b)}.purchase-summary input{width:100%}@media(max-width:1100px){.purchase-item-row-manual{min-width:900px}}
+.canteen-scope select{max-width:190px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:2px 0;outline:none}.canteen-scope select option{color:#111827;background:white}.muted-note{font-size:12px;color:#718096;margin-top:3px}

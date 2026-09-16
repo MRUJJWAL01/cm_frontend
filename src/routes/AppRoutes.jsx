@@ -23,6 +23,8 @@ import RecipesPage from '../pages/RecipesPage';
 import PurchasesPage from '../pages/PurchasesPage';
 import CreatePurchasePage from '../pages/CreatePurchasePage';
 import PurchaseDetailPage from '../pages/PurchaseDetailPage';
+import CanteensPage from '../pages/CanteensPage';
+import ContractsPage from '../pages/ContractsPage';
 import { Loading } from '../components/UI';
 
 function SessionGate() {
@@ -47,6 +49,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginRoute />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/canteens" element={<CanteensPage />} />
+        <Route path="/contracts" element={<ContractsPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/foods" element={<FoodsPage />} />
         <Route path="/members" element={<MembersPage />} />

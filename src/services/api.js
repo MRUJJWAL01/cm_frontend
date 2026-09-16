@@ -49,6 +49,8 @@ api.interceptors.request.use((config) => {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
+  const canteenId = localStorage.getItem('canteen_current_id');
+  if (canteenId && !config._skipCanteen) { config.headers = config.headers || {}; config.headers['x-canteen-id'] = canteenId; }
   return config;
 });
 
