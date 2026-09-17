@@ -6,7 +6,7 @@ import DataTable from '../components/DataTable';
 import {Badge,Confirm,ErrorState,Field,Modal,PageHeader} from '../components/UI';
 import {useToast} from '../context/ToastContext';
 import {useAuth} from '../context/AuthContext';
-import {isAdmin} from '../utils/access';
+import {isOperational} from '../utils/access';
 import {idOf} from '../utils/format';
 import {isEmail} from '../utils/forms';
 
@@ -15,7 +15,7 @@ const message=e=>e?.response?.data?.message||e?.response?.data?.errors?.map?.(x=
 const empty={name:'',employeeId:'',phone:'',email:'',department:'',designation:'',status:'ACTIVE',joinedAt:'',canteenId:''};
 
 export default function StaffPage(){
- const {user}=useAuth(); const canManage=isAdmin(user);
+ const {user}=useAuth(); const canManage=isOperational(user);
  const [rows,setRows]=useState([]),[canteens,setCanteens]=useState([]),[canteenId,setCanteenId]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[q,setQ]=useState(''),[status,setStatus]=useState('');
  const [open,setOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(empty),[saving,setSaving]=useState(false),[remove,setRemove]=useState(null),[removing,setRemoving]=useState(false);
  const {push}=useToast();

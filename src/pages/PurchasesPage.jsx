@@ -11,7 +11,7 @@ const logs=console;const PAGE_SIZES=[10,25,50];
 const message=e=>e?.response?.data?.message||e?.message||'Unable to load purchases';
 
 export default function PurchasesPage(){
- const {user}=useAuth();const canCreate=['MASTER_ADMIN','ADMIN'].includes(user?.role);
+ const {user}=useAuth();const canCreate=['MASTER_ADMIN','ADMIN','CANTEEN_MANAGER'].includes(user?.role);
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10);
  const load=useCallback(async()=>{setLoading(true);setError('');logs.info('Loading purchases');try{const r=await api.get('/purchases');const purchases=r.data?.data?.purchases||[];setRows(purchases);logs.info('Purchases loaded',{count:purchases.length})}catch(e){const msg=message(e);logs.error('Purchases load failed',{message:msg});setError(msg)}finally{setLoading(false)}},[]);
  useEffect(()=>{load()},[load]);

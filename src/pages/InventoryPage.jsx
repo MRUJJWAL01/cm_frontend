@@ -6,12 +6,12 @@ import {PageHeader,Badge,Modal,Field,ErrorState} from '../components/UI';
 import DataTable from '../components/DataTable';
 import {useToast} from '../context/ToastContext';
 import {useAuth} from '../context/AuthContext';
-import {isAdmin} from '../utils/access';
+import {isOperational} from '../utils/access';
 
 const n=value=>Number(value||0);
 
 export default function InventoryPage(){
-  const {user}=useAuth(); const canAdjust=isAdmin(user);
+  const {user}=useAuth(); const canAdjust=isOperational(user);
   const [rows,setRows]=useState([]);
   const [foods,setFoods]=useState([]);
   const [summary,setSummary]=useState({});
@@ -52,7 +52,6 @@ export default function InventoryPage(){
 
   const inventoryByFood=useMemo(()=>new Map(rows.map(row=>[String(idOf(row.food)),row])),[rows]);
   const selectedRow=inventoryByFood.get(String(form.food));
-  const selectedFood=foods.find(food=>String(idOf(food))===String(form.food));
   const projected=selectedRow?n(selectedRow.quantity)+n(form.quantity):n(form.quantity);
 
   const openAdjust=()=>{setForm({food:'',quantity:'',note:''});setFormError('');setOpen(true)};

@@ -8,6 +8,7 @@ import {useToast} from '../context/ToastContext';
 import {useAuth} from '../context/AuthContext';
 
 // Mirrors the backend transition map exactly. Do not add UI-only transitions here.
+const logs=console;
 const transitions={
   PENDING:['CONFIRMED','CANCELLED'],
   CONFIRMED:['PREPARING','CANCELLED'],
@@ -17,7 +18,7 @@ const transitions={
   CANCELLED:[]
 };
 const progressLabel={CONFIRMED:'Confirm Order',PREPARING:'Start Preparing',READY:'Mark Ready',COMPLETED:'Complete Order'};
-const operationalRoles=new Set(['MASTER_ADMIN','ADMIN','STAFF']);
+const operationalRoles=new Set(['MASTER_ADMIN','ADMIN','CANTEEN_MANAGER','STAFF']);
 const statusSteps=['PENDING','CONFIRMED','PREPARING','READY','COMPLETED'];
 const paymentMethods=['CASH','UPI','CARD','WALLET','ONLINE'];
 
@@ -88,7 +89,7 @@ export default function OrderDetailPage(){
       const message=errorMessage(e);
       setPaymentError(message);
       // Keep the modal open and re-read authoritative state. This also handles a second client paying the order first.
-      try{await refreshPaymentState()}catch{}
+      try{await refreshPaymentState()}catch(refreshError){logs.error('Payment state refresh after failure failed',{message:errorMessage(refreshError)})}
       toast(message,'error');
     }finally{paymentSubmitting.current=false;setBusy(false)}
   };

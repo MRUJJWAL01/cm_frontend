@@ -64,7 +64,7 @@ export default function AppRoutes() {
         <Route path="/daily-sales" element={<DailySalesPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/day-book" element={<DayBookPage />} />
-        <Route path="/staff" element={<AdminOnly><StaffPage /></AdminOnly>} />
+        <Route path="/staff" element={<StaffPage />} />
         <Route path="/contracts" element={<AdminOnly><ContractsPage /></AdminOnly>} />
         <Route path="/managers" element={<AdminOnly><ManagersPage /></AdminOnly>} />
         <Route path="/suppliers" element={<SuppliersPage />} />
@@ -78,3 +78,4 @@ export default function AppRoutes() {
     </Route>
   </Routes>;
 }
+
