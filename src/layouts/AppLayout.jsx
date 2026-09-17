@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {createElement,useEffect,useState} from 'react';
 import {NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {LayoutDashboard,ShoppingCart,Utensils,Tags,Users,Boxes,CreditCard,ReceiptText,BarChart3,LogOut,Menu,ChevronLeft,ChevronRight,ChevronDown,Building2,Truck,ClipboardList,FlaskConical,BookOpen,Factory,UserRoundCog,FileSignature,X,IndianRupee,Flame,NotebookTabs,WalletCards,CalendarCheck2} from 'lucide-react';
 import {useAuth} from '../context/AuthContext';
@@ -7,8 +7,8 @@ import {useCanteen} from '../context/CanteenContext';
 
 const groups=[
   {label:'Overview',items:[['/dashboard','Dashboard',LayoutDashboard],['/canteens','Canteens',Building2],['/contracts','Contracts',FileSignature],['/managers','Canteen Managers',UserRoundCog]]},
-  {label:'Daily Operations',items:[['/kitchen-stock','Kitchen Stock',Boxes],['/purchases','Purchases',ClipboardList],['/consumption','Consumption',NotebookTabs],['/gas','Gas',Flame],['/daily-sales','Sales',IndianRupee],['/expenses','Expenses',WalletCards]]},
-  {label:'Supply & People',items:[['/suppliers','Suppliers',Truck],['/ingredients','Stock Master',Boxes],['/staff','Staff',Users]]},
+  {label:'Daily Operations',items:[['/kitchen-stock','Current Stock',Boxes],['/purchases','Purchases',ClipboardList],['/consumption','Consumption',NotebookTabs],['/gas','Gas',Flame],['/daily-sales','Sales',IndianRupee],['/expenses','Manual Expenses',WalletCards]]},
+  {label:'Supply & People',items:[['/suppliers','Suppliers',Truck],['/staff','Staff',Users]]},
   {label:'Reports',items:[['/daily-closing','Daily Closing',CalendarCheck2],['/day-book','Day Book',BookOpen],['/reports','Reports',BarChart3]]},
 ];
 const flat=groups.flatMap(g=>g.items);
@@ -39,7 +39,7 @@ export default function AppLayout(){
     <aside id="primary-navigation" aria-label="Primary navigation" className={`sidebar ${collapsed?'collapsed':''} ${mobile?'mobile-open':''}`}>
       <div className="brand-row"><img className="brand-logo-placeholder" src="/krishna-facility-logo-placeholder.svg" alt=""/><div className="brand-copy"><strong>Krishna Facility</strong><span>Canteen Operations</span></div><button className="sidebar-close" aria-label="Close navigation" onClick={()=>setMobile(false)}><X size={18}/></button></div>
       {isAdmin(user)?<NavLink className="scope-card" to="/canteens"><Building2 size={17}/><div><span>Operator structure</span><strong>Manage Canteens</strong></div><ChevronDown size={14}/></NavLink>:<div className="scope-card"><Building2 size={17}/><div><span>Assigned canteen</span><strong>{activeCanteen?.name||'Canteen'}</strong></div></div>}
-      <nav className="side-nav">{visibleGroups.map(group=><div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(([to,label,Icon])=><NavLink key={to} to={to} className={()=>`side-link ${((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'active':''}`} aria-current={((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'page':undefined} title={collapsed?label:undefined}><Icon size={18}/><span>{label}</span></NavLink>)}</div>)}</nav>
+      <nav className="side-nav">{visibleGroups.map(group=><div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(([to,label,Icon])=><NavLink key={to} to={to} className={()=>`side-link ${((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'active':''}`} aria-current={((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'page':undefined} title={collapsed?label:undefined}>{createElement(Icon,{size:18})}<span>{label}</span></NavLink>)}</div>)}</nav>
       <div className="sidebar-user"><div className="avatar sidebar-avatar">{(user?.name||'A').slice(0,2).toUpperCase()}</div><div><strong>{user?.name||'Admin'}</strong><span>{user?.role||'ADMIN'}</span></div><button className="sidebar-logout" aria-label="Logout" title="Logout" onClick={signout}><LogOut size={16}/></button></div>
       <button className="collapse-control" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}>{collapsed?<ChevronRight size={18}/>:<ChevronLeft size={18}/>}<span>Collapse sidebar</span></button>
     </aside>
@@ -50,3 +50,4 @@ export default function AppLayout(){
     </main>
   </div>
 }
+

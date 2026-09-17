@@ -1,53 +1,46 @@
-import { createElement, useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { IndianRupee, AlertTriangle, ArrowRight, Boxes, Building2, ShoppingCart, NotebookTabs, WalletCards, FileSignature, History } from 'lucide-react';
+﻿import {createElement,useCallback,useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {AlertTriangle,ArrowRight,IndianRupee,NotebookTabs,ShoppingCart,TrendingDown,TrendingUp,WalletCards} from 'lucide-react';
 import api from '../services/api';
-import { money, errorMessage, formatDate } from '../utils/format';
-import { PageHeader, ErrorState, Loading, Badge } from '../components/UI';
-import { useCanteen } from '../context/CanteenContext';
+import {errorMessage,money} from '../utils/format';
+import {ErrorState,Loading,PageHeader} from '../components/UI';
+import {useCanteen} from '../context/CanteenContext';
 
-const reportLink = (date, tab) => `/reports?from=${encodeURIComponent(date)}&to=${encodeURIComponent(date)}&tab=${encodeURIComponent(tab)}`;
+const logs=console;
+const reportLink=(date,tab)=>`/reports?from=${encodeURIComponent(date)}&to=${encodeURIComponent(date)}&tab=${encodeURIComponent(tab)}`;
+const amount=value=>Number(value||0);
 
-export default function DashboardPage() {
-  const { ready: canteenReady, activeCanteenId } = useCanteen();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
-  const load = useCallback(async () => {
-    if (!activeCanteenId) return;
-    setError('');
-    try { setData((await api.get('/reports/dashboard')).data.data); } catch (requestError) { setError(errorMessage(requestError)); }
-  }, [activeCanteenId]);
-  useEffect(() => { setData(null); if (canteenReady && activeCanteenId) load(); }, [canteenReady, activeCanteenId, load]);
-  if (!canteenReady) return <Loading label="Loading canteen…" />;
-  if (!activeCanteenId) return <ErrorState message="No active canteen is available for this account." />;
-  if (error) return <ErrorState message={error} onRetry={load} />;
-  if (!data) return <Loading />;
+export default function DashboardPage(){
+  const {ready:canteenReady,activeCanteenId}=useCanteen();
+  const [data,setData]=useState(null),[error,setError]=useState('');
+  const load=useCallback(async()=>{if(!activeCanteenId)return;setError('');logs.info('Loading dashboard',{activeCanteenId});try{const response=await api.get('/reports/dashboard');setData(response.data.data);logs.info('Dashboard loaded',{date:response.data.data?.today})}catch(requestError){const message=errorMessage(requestError);logs.error('Dashboard load failed',{message});setError(message)}},[activeCanteenId]);
+  useEffect(()=>{setData(null);if(canteenReady&&activeCanteenId)load()},[canteenReady,activeCanteenId,load]);
+  if(!canteenReady)return <Loading label="Loading canteen..."/>;
+  if(!activeCanteenId)return <ErrorState message="No active canteen is available for this account."/>;
+  if(error)return <ErrorState message={error} onRetry={load}/>;
+  if(!data)return <Loading/>;
 
-  const summary = data.summary || {};
-  const reportDate = data.today;
-  const metrics = [
-    { label: "Today's Sales", value: money(summary.todaySales), icon: IndianRupee, to: reportLink(reportDate, 'Daily Sales'), detail: 'View sales breakdown' },
-    { label: 'Cash Sales', value: money(summary.cashSales), icon: IndianRupee, to: reportLink(reportDate, 'Daily Sales'), detail: 'View cash sales' },
-    { label: 'Bill to Company', value: money(summary.billToCompanySales), icon: Building2, to: reportLink(reportDate, 'Daily Sales'), detail: 'View company billing' },
-    { label: "Today's Expenses", value: money(summary.todayExpenses), icon: WalletCards, to: reportLink(reportDate, 'Daily Expenses'), detail: 'View expense entries' },
-    { label: "Today's Purchases", value: money(summary.todayPurchases), icon: ShoppingCart, to: reportLink(reportDate, 'Purchases'), detail: 'View purchase receipts' },
-    { label: 'Consumption Cost', value: money(summary.todayConsumptionCost), icon: NotebookTabs, to: reportLink(reportDate, 'Daily Consumption'), detail: 'View consumption details' },
-    { label: 'Stock Items', value: summary.currentStockItems || 0, icon: Boxes, to: `/kitchen-stock?date=${encodeURIComponent(reportDate)}`, detail: 'View kitchen stock' },
-    { label: 'Low Stock', value: summary.lowStock || 0, icon: AlertTriangle, to: `/kitchen-stock?date=${encodeURIComponent(reportDate)}`, detail: 'Review stock levels' },
+  const summary=data.summary||{},reportDate=data.today;
+  const totals={sales:amount(summary.todaySales),cash:amount(summary.cashSales),company:amount(summary.billToCompanySales),expenses:amount(summary.todayExpenses),purchases:amount(summary.todayPurchases),consumption:amount(summary.todayConsumptionCost),stockItems:amount(summary.currentStockItems),lowStock:amount(summary.lowStock),stockValue:amount(summary.stockValue)};
+  const net=totals.sales-totals.expenses-totals.purchases-totals.consumption;
+  const profitTone=net>=0?'positive':'negative';
+  const kpis=[
+    {label:'Today Sales',value:money(totals.sales),icon:IndianRupee,to:reportLink(reportDate,'Daily Sales'),detail:'Sales breakdown'},
+    {label:'Net Profit / Loss',value:money(net),icon:net>=0?TrendingUp:TrendingDown,to:reportLink(reportDate,'Daily Closing'),detail:net>=0?'Profit today':'Loss today',tone:profitTone},
+    {label:'Manual Expenses',value:money(totals.expenses),icon:WalletCards,to:reportLink(reportDate,'Daily Expenses'),detail:'Expense entries'},
+    {label:'Purchases',value:money(totals.purchases),icon:ShoppingCart,to:reportLink(reportDate,'Purchases'),detail:'Purchase receipts'},
+    {label:'Consumption Cost',value:money(totals.consumption),icon:NotebookTabs,to:reportLink(reportDate,'Daily Consumption'),detail:'Consumption details'},
+    {label:'Low Stock',value:totals.lowStock,icon:AlertTriangle,to:`/kitchen-stock?date=${encodeURIComponent(reportDate)}`,detail:'Stock attention'},
   ];
-  const contract = data.contract;
+  const revenueBars=[{label:'Cash',value:totals.cash,tone:'success'},{label:'Company',value:totals.company,tone:'primary'}];
+  const costBars=[{label:'Consumption',value:totals.consumption,tone:'primary'},{label:'Purchases',value:totals.purchases,tone:'warning'},{label:'Manual Exp.',value:totals.expenses,tone:'critical'}];
+  const stockBars=[{label:'Healthy',value:Math.max(0,totals.stockItems-totals.lowStock),tone:'success'},{label:'Low stock',value:totals.lowStock,tone:'critical'}];
 
-  return <>
-    <PageHeader title="Dashboard" description={`${data.canteen?.name || 'Current canteen'} · ${reportDate}`} actions={<Link className="btn btn-primary" to="/daily-sales">Enter Sales <ArrowRight size={16} /></Link>} />
-    <div className="metrics-grid">{metrics.map((metric) => <Metric key={metric.label} {...metric} />)}</div>
-    <div className="two-column dashboard-grid">
-      <section className="card"><div className="card-head"><span className="section-kicker">Contract</span><h2>Current contract</h2></div>{contract ? <div className="summary-list"><div><span>{contract.contractNumber}</span><strong><Badge>{contract.status}</Badge></strong></div><div><span>Ends</span><strong>{formatDate(contract.endDate)}</strong></div><div><span>Days remaining</span><strong>{contract.daysRemaining}</strong></div>{Number(contract.daysRemaining) <= 30 && <div className="inline-alert"><AlertTriangle size={16} />Contract expiry is approaching. Operations remain available.</div>}<Link className="text-link" to="/contracts">View contract details <ArrowRight size={15} /></Link></div> : <div className="dashboard-empty"><FileSignature size={24} /><span>No active contract.</span><Link className="text-link" to="/contracts">Open contracts <ArrowRight size={15} /></Link></div>}</section>
-      <section className="card"><div className="card-head"><span className="section-kicker">Activity</span><h2>Recent operational activity</h2></div>{(data.recentActivity || []).length ? <div className="dashboard-list">{data.recentActivity.map((activity, index) => <div className="dashboard-list-row" key={`${activity.createdAt}-${index}`}><div><strong>{String(activity.entityType || 'Record').replaceAll('_', ' ')}</strong><span>{activity.action}{activity.createdByName ? ` · ${activity.createdByName}` : ''}</span></div><small>{formatDate(activity.createdAt)}</small></div>)}</div> : <div className="dashboard-empty"><History size={24} /><span>No recent operational activity.</span></div>}<Link className="text-link" to={reportLink(reportDate, 'Daily Closing')}>Open daily operational details <ArrowRight size={15} /></Link></section>
-    </div>
-    <section className="card section-space"><div className="card-head"><span className="section-kicker">Stock</span><h2>Kitchen stock health</h2></div><div className="summary-list"><div><span>Logical Stock Items</span><strong>{summary.currentStockItems || 0}</strong></div><div><span>Low Stock</span><strong>{summary.lowStock || 0}</strong></div><div><span>Estimated Stock Value</span><strong>{money(summary.stockValue)}</strong></div></div><Link className="text-link" to={`/kitchen-stock?date=${encodeURIComponent(reportDate)}`}>Open Kitchen Stock <ArrowRight size={15} /></Link></section>
-  </>;
+  return <main className="dashboard-modern"><PageHeader title="Dashboard" description={`${data.canteen?.name||'Current canteen'} · ${reportDate}`}/><div className="metrics-grid dashboard-kpi-grid">{kpis.map(metric=><Metric key={metric.label} {...metric}/>)}</div><section className="dashboard-analytics-grid"><ChartCard title="Revenue Mix" caption="Cash and company billing" total={money(totals.sales)} bars={revenueBars} link={reportLink(reportDate,'Daily Sales')} linkText="Open sales report"/><ChartCard title="Cost Split" caption="Operating cost for selected day" total={money(totals.expenses+totals.purchases+totals.consumption)} bars={costBars} link={reportLink(reportDate,'Daily Closing')} linkText="Review day book"/><ChartCard title="Stock Position" caption="Current stock exceptions" total={`${totals.stockItems} items`} bars={stockBars} link={`/kitchen-stock?date=${encodeURIComponent(reportDate)}`} linkText="Open current stock"/></section><section className="dashboard-profit-card card"><div><span className="section-kicker">Financial Pulse</span><h2>{net>=0?'Profit trend is positive':'Loss needs attention'}</h2><p>Net is calculated from today sales minus manual expenses, purchases, and consumption cost.</p></div><div className={`dashboard-profit-number ${profitTone}`}><span>Net Profit / Loss</span><strong>{money(net)}</strong></div></section></main>;
 }
 
-function Metric({ label, value, icon, to, detail }) {
-  return <Link className="card metric-card metric-card-link" to={to} aria-label={`${label}: ${value}. ${detail}`}><div className="metric-head"><span>{label}</span>{createElement(icon, { size: 19, 'aria-hidden': true })}</div><strong className="metric-value">{value}</strong><span className="metric-link-copy">{detail}<ArrowRight size={14} aria-hidden="true" /></span></Link>;
-}
+function Metric({label,value,icon,to,detail,tone}){return <Link className={`card metric-card metric-card-link ${tone?`metric-${tone}`:''}`} to={to} aria-label={`${label}: ${value}. ${detail}`}><div className="metric-head"><span>{label}</span>{createElement(icon,{size:19,'aria-hidden':true})}</div><strong className="metric-value">{value}</strong><span className="metric-link-copy">{detail}<ArrowRight size={14} aria-hidden="true"/></span></Link>}
+function ChartCard({title,caption,total,bars,link,linkText}){const max=Math.max(1,...bars.map(bar=>amount(bar.value)));return <section className="card dashboard-chart-card"><div className="chart-card-head"><div><span className="section-kicker">Analytics</span><h2>{title}</h2><p>{caption}</p></div><strong>{total}</strong></div><div className="dashboard-bars">{bars.map(bar=><div className="dashboard-bar-row" key={bar.label}><span>{bar.label}</span><div><i className={`bar-${bar.tone}`} style={{width:`${Math.max(4,(amount(bar.value)/max)*100)}%`}}/></div><strong>{typeof bar.value==='number'?money(bar.value):bar.value}</strong></div>)}</div><Link className="text-link" to={link}>{linkText}<ArrowRight size={15}/></Link></section>}
+
+
+

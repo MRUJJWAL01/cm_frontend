@@ -9,7 +9,6 @@ import NotFoundPage from '../pages/NotFoundPage';
 import CanteensPage from '../pages/CanteensPage.jsx';
 import { SuppliersPage } from '../pages/SecondaryModules';
 import StaffPage from '../pages/StaffPage';
-import IngredientsPage from '../pages/IngredientsPage';
 import PurchasesPage from '../pages/PurchasesPage';
 import CreatePurchasePage from '../pages/CreatePurchasePage';
 import PurchaseDetailPage from '../pages/PurchaseDetailPage';
@@ -72,7 +71,7 @@ export default function AppRoutes() {
         <Route path="/purchases" element={<PurchasesPage />} />
         <Route path="/purchases/new" element={<CreatePurchasePage />} />
         <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
-        <Route path="/ingredients" element={<IngredientsPage />} />
+        <Route path="/ingredients" element={<Navigate to="/kitchen-stock" replace />} />
       </Route>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFoundPage />} />
