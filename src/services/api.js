@@ -13,15 +13,46 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+
+// One logical UI submission keeps the same request key across rapid duplicate
+// submissions and auth/network retries. The backend remains the authority.
+const recentMutationKeys = new Map(); // retained until a definitive success; protects timeout/manual retry
+const stable = (value) => {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((k) => [k, stable(value[k])]));
+  return value;
+};
+const tinyHash = (text) => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+};
+const newRequestKey = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+const criticalMutation = (method, url) => {
+  if (!['post','put','patch','delete'].includes(String(method || '').toLowerCase())) return false;
+  return [/^\/canteens(?:\/|$)/,/^\/contracts(?:\/|$)/,/^\/purchases(?:\/|$)/,/^\/ingredients\/(receive|adjust|wastage)(?:\/|$)/,/^\/consumption(?:\/|$)/,/^\/daily-sales(?:\/|$)/,/^\/expenses(?:\/|$)/,/^\/managers(?:\/|$)/,/^\/auth\/(forgot-password|reset-password|change-password)(?:\/|$)/,/^\/gas(?:\/|$)/].some((r) => r.test(String(url || '')));
+};
+
+let activeCanteenId = null;
 let accessToken = null;
 let refreshPromise = null;
+let refreshBlocked = false;
 let onSessionExpired = null;
 
-export const setAccessToken = (token) => { accessToken = token || null; };
+export const setAccessToken = (token) => { accessToken = token || null; if (accessToken) refreshBlocked = false; };
+export const invalidateSession = () => { accessToken = null; refreshBlocked = true; };
+export const allowSessionRefresh = () => { refreshBlocked = false; };
 export const getAccessToken = () => accessToken;
 export const setSessionExpiredHandler = (handler) => { onSessionExpired = handler; };
 
 export async function refreshAccessToken() {
+  // A terminal refresh failure means there is no usable session. Do not let later
+  // 401s start a new refresh/replay chain until an explicit login succeeds.
+  if (refreshBlocked) {
+    const error = new Error('Session is not available');
+    error.code = 'SESSION_EXPIRED';
+    throw error;
+  }
   // All requests that discover the same expired token share one refresh call.
   if (!refreshPromise) {
     refreshPromise = api.post('/auth/refresh', undefined, { _skipAuthHeader: true })
@@ -32,7 +63,7 @@ export async function refreshAccessToken() {
         return token;
       })
       .catch((error) => {
-        setAccessToken(null);
+        invalidateSession();
         // Called once because only the shared refresh promise owns expiry handling.
         onSessionExpired?.();
         throw error;
@@ -45,17 +76,41 @@ export async function refreshAccessToken() {
 }
 
 api.interceptors.request.use((config) => {
+  if (criticalMutation(config.method, config.url)) {
+    config.headers = config.headers || {};
+    if (!config.headers['Idempotency-Key']) {
+      const signature = tinyHash(JSON.stringify(stable({ method: config.method, url: config.url, data: config.data, canteen: activeCanteenId })));
+      const prior = recentMutationKeys.get(signature);
+      // Keep the same key for the same unresolved logical operation. In particular,
+      // a timeout/network failure may have happened after the server committed stock/money.
+      // A controlled manual retry must therefore replay that operation, not create a new one.
+      const requestKey = prior?.key || newRequestKey();
+      recentMutationKeys.set(signature, { key: requestKey });
+      config._mutationSignature = signature;
+      config.headers['Idempotency-Key'] = requestKey;
+      if (recentMutationKeys.size > 250) {
+        // Bound memory without expiring the newest unresolved operations by time.
+        const oldest = recentMutationKeys.keys().next().value;
+        if (oldest && oldest !== signature) recentMutationKeys.delete(oldest);
+      }
+    }
+  }
   if (accessToken && !config._skipAuthHeader) {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
-  const canteenId = localStorage.getItem('canteen_current_id');
-  if (canteenId && !config._skipCanteen) { config.headers = config.headers || {}; config.headers['x-canteen-id'] = canteenId; }
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // A definitive successful response completes this UI operation. A later, intentional
+    // identical business action gets a fresh key. Network/timeout failures intentionally
+    // do NOT clear the key, so manual retry cannot double-apply stock or money.
+    const signature = response.config?._mutationSignature;
+    if (signature) recentMutationKeys.delete(signature);
+    return response;
+  },
   async (error) => {
     const original = error.config;
     const status = error.response?.status;
@@ -82,3 +137,12 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+export const setActiveCanteenId = (id) => { activeCanteenId = id || null; };
+api.interceptors.request.use((config) => {
+  if (activeCanteenId && !String(config.url || '').startsWith('/canteens') && !String(config.url || '').startsWith('/auth')) {
+    config.headers = config.headers || {};
+    config.headers['X-Canteen-ID'] = activeCanteenId;
+  }
+  return config;
+});

@@ -1,7 +1,9 @@
-import {createContext,useCallback,useContext,useEffect,useMemo,useState} from 'react';import {useAuth} from './AuthContext';import api from '../services/api';
-const Ctx=createContext(null);const KEY='canteen_current_id';
-export function CanteenProvider({children}){const {user,ready}=useAuth();const [canteens,setCanteens]=useState([]),[current,setCurrentState]=useState(null),[loading,setLoading]=useState(false);
- const load=useCallback(async()=>{if(!ready||!user){setCanteens([]);setCurrentState(null);return}setLoading(true);try{const r=await api.get('/canteens',{params:{status:'ACTIVE'}});const list=r.data?.data?.canteens||[];setCanteens(list);const forced=user.role==='STAFF'?user.canteenId:null;const saved=forced||localStorage.getItem(KEY);const chosen=list.find(x=>(x.id||x._id)===saved)||list[0]||null;setCurrentState(chosen);if(chosen)localStorage.setItem(KEY,chosen.id||chosen._id)}finally{setLoading(false)}},[ready,user]);useEffect(()=>{load()},[load]);
- const setCurrent=useCallback(id=>{if(user?.role==='STAFF')return;const x=canteens.find(c=>(c.id||c._id)===id);if(x){localStorage.setItem(KEY,id);setCurrentState(x);window.dispatchEvent(new CustomEvent('canteen-changed',{detail:id}))}},[canteens,user]);
- const value=useMemo(()=>({canteens,currentCanteen:current,currentCanteenId:current?.id||current?._id||null,setCurrent,loading,reload:load}),[canteens,current,setCurrent,loading,load]);return <Ctx.Provider value={value}>{children}</Ctx.Provider>}
-export const useCanteen=()=>{const x=useContext(Ctx);if(!x)throw new Error('useCanteen must be used inside CanteenProvider');return x};
+import {createContext,useCallback,useContext,useEffect,useMemo,useState} from 'react';
+import {canteensApi} from '../services/domainApi';
+import {setActiveCanteenId} from '../services/api';
+import {useAuth} from './AuthContext';
+const CanteenContext=createContext(null);
+export function CanteenProvider({children}){const {user,isAuthenticated}=useAuth();const [canteens,setCanteens]=useState([]);const [activeId,setActiveId]=useState('');
+ const load=useCallback(async()=>{if(!isAuthenticated){setCanteens([]);setActiveId('');setActiveCanteenId(null);return}try{const r=await canteensApi.list();const xs=(r.data?.data?.canteens||[]).filter(x=>x.status==='ACTIVE');setCanteens(xs);const saved=localStorage.getItem('activeCanteenId');const next=xs.some(x=>x.id===saved)?saved:(xs[0]?.id||'');setActiveId(next);setActiveCanteenId(next);if(next)localStorage.setItem('activeCanteenId',next)}catch{setCanteens([]);setActiveId('');setActiveCanteenId(null)}},[isAuthenticated,user?.id]);
+ useEffect(()=>{load()},[load]);const selectCanteen=useCallback(id=>{if(!canteens.some(x=>x.id===id))return;setActiveId(id);setActiveCanteenId(id);localStorage.setItem('activeCanteenId',id)},[canteens]);const activeCanteen=canteens.find(x=>x.id===activeId)||null;const value=useMemo(()=>({canteens,activeCanteen,activeCanteenId:activeId,selectCanteen,reloadCanteens:load}),[canteens,activeCanteen,activeId,selectCanteen,load]);return <CanteenContext.Provider value={value}>{children}</CanteenContext.Provider>}
+export const useCanteen=()=>{const x=useContext(CanteenContext);if(!x)throw new Error('useCanteen must be inside CanteenProvider');return x};

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, ShieldCheck, UtensilsCrossed } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../utils/format';
@@ -40,12 +40,12 @@ export default function LoginPage() {
   };
 
   return <main className="login-page">
-    <section className="login-brand" aria-label="Canteen Management System">
+    <section className="login-brand" aria-label="Krishna Facility Canteen Management">
       <div className="login-brand-inner">
         <div className="hero-mark"><UtensilsCrossed aria-hidden="true" /></div>
-        <span className="section-kicker light">Canteen Management System</span>
-        <h1>Run daily canteen operations with clarity.</h1>
-        <p>Orders, inventory, payments and invoices in one focused operations console.</p>
+        <span className="section-kicker light">Krishna Facility Canteen Management</span>
+        <h1>Simple, reliable canteen operations for Krishna Facility.</h1>
+        <p>Purchases, kitchen stock, consumption, sales, expenses and reports in one focused workspace.</p>
         <div className="login-points">
           <span><ShieldCheck aria-hidden="true" />Secure administrator access</span>
           <span><ShieldCheck aria-hidden="true" />Live operational data</span>
@@ -58,7 +58,7 @@ export default function LoginPage() {
         <div>
           <span className="section-kicker">Welcome back</span>
           <h2>Sign in to your workspace</h2>
-          <p>Use your administrator account to continue.</p>
+          <p>Use your Krishna Facility account to continue.</p>
         </div>
         {error && <div className="form-error" role="alert"><AlertCircle size={17} aria-hidden="true" /><span>{error}</span></div>}
         <label htmlFor="login-email">Email address
@@ -72,6 +72,7 @@ export default function LoginPage() {
           </div>
           {submitted && fieldErrors.password && <span className="field-error" id="login-password-error">{fieldErrors.password}</span>}
         </label>
+        <div style={{textAlign:'right'}}><Link to="/forgot-password">Forgot password?</Link></div>
         <button className="btn btn-primary btn-lg login-submit" type="submit" disabled={busy} aria-busy={busy}>{busy ? <><span className="button-spinner" aria-hidden="true" />Signing in…</> : 'Sign in'}</button>
       </form>
     </section>

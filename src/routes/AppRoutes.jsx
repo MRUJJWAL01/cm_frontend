@@ -3,29 +3,29 @@ import { useAuth } from '../context/AuthContext';
 import AppLayout from '../layouts/AppLayout';
 import LoginPage from '../pages/LoginPage';
 import DashboardPage from '../pages/DashboardPage';
-import CategoriesPage from '../pages/CategoriesPage';
-import FoodsPage from '../pages/FoodsPage';
-import MembersPage from '../pages/MembersPage';
-import InventoryPage from '../pages/InventoryPage';
-import StockLedgerPage from '../pages/StockLedgerPage';
-import OrdersPage from '../pages/OrdersPage';
-import CreateOrderPage from '../pages/CreateOrderPage';
-import OrderDetailPage from '../pages/OrderDetailPage';
-import PaymentsPage from '../pages/PaymentsPage';
-import InvoicesPage from '../pages/InvoicesPage';
-import InvoiceDetailPage from '../pages/InvoiceDetailPage';
 import ReportsPage from '../pages/ReportsPage';
+import DayBookPage from '../pages/DayBookPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage';
-import { SuppliersPage, ProductionPage } from '../pages/SecondaryModules';
+import CanteensPage from '../pages/CanteensPage.jsx';
+import { SuppliersPage } from '../pages/SecondaryModules';
 import StaffPage from '../pages/StaffPage';
 import IngredientsPage from '../pages/IngredientsPage';
-import RecipesPage from '../pages/RecipesPage';
 import PurchasesPage from '../pages/PurchasesPage';
 import CreatePurchasePage from '../pages/CreatePurchasePage';
 import PurchaseDetailPage from '../pages/PurchaseDetailPage';
-import CanteensPage from '../pages/CanteensPage';
-import ContractsPage from '../pages/ContractsPage';
 import { Loading } from '../components/UI';
+import ContractsPage from '../pages/ContractsPage.jsx';
+import ManagersPage from '../pages/ManagersPage.jsx';
+import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
+import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from '../pages/ResetPasswordPage.jsx';
+import DailySalesPage from '../pages/DailySalesPage.jsx';
+import KitchenStockPage from '../pages/KitchenStockPage.jsx';
+import GasPage from '../pages/GasPage.jsx';
+import ConsumptionPage from '../pages/ConsumptionPage.jsx';
+import ExpensesPage from '../pages/ExpensesPage.jsx';
+import DailyClosingPage from '../pages/DailyClosingPage.jsx';
+import {isAdmin} from '../utils/access';
 
 function SessionGate() {
   const { ready } = useAuth();
@@ -35,43 +35,44 @@ function SessionGate() {
 
 function ProtectedRoute() {
   const { user } = useAuth();
-  return user ? <AppLayout /> : <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
+  return <AppLayout />;
 }
+
+function AdminOnly({children}) { const {user}=useAuth(); return isAdmin(user)?children:<Navigate to="/dashboard" replace/>; }
 
 function LoginRoute() {
   const { user } = useAuth();
-  return user ? <Navigate to="/dashboard" replace /> : <LoginPage />;
+  return user ? <Navigate to={user.mustChangePassword ? '/change-password' : '/dashboard'} replace /> : <LoginPage />;
 }
 
 export default function AppRoutes() {
   return <Routes>
     <Route element={<SessionGate />}>
       <Route path="/login" element={<LoginRoute />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/change-password" element={<ChangePasswordPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/canteens" element={<CanteensPage />} />
-        <Route path="/contracts" element={<ContractsPage />} />
-        <Route path="/categories" element={<CategoriesPage />} />
-        <Route path="/foods" element={<FoodsPage />} />
-        <Route path="/members" element={<MembersPage />} />
-        <Route path="/inventory" element={<InventoryPage />} />
-        <Route path="/inventory/ledger" element={<StockLedgerPage />} />
-        <Route path="/orders" element={<OrdersPage />} />
-        <Route path="/orders/new" element={<CreateOrderPage />} />
-        <Route path="/orders/:id" element={<OrderDetailPage />} />
-        <Route path="/payments" element={<PaymentsPage />} />
-        <Route path="/invoices" element={<InvoicesPage />} />
-        <Route path="/invoices/order/:orderId" element={<InvoiceDetailPage byOrder />} />
-        <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
+        <Route path="/canteens" element={<AdminOnly><CanteensPage /></AdminOnly>} />
+        <Route path="/kitchen-stock" element={<KitchenStockPage />} />
+        <Route path="/gas" element={<GasPage />} />
+        <Route path="/consumption" element={<ConsumptionPage />} />
+        <Route path="/expenses" element={<ExpensesPage />} />
+        <Route path="/daily-closing" element={<DailyClosingPage />} />
+        <Route path="/daily-sales" element={<DailySalesPage />} />
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/staff" element={<StaffPage />} />
+        <Route path="/day-book" element={<DayBookPage />} />
+        <Route path="/staff" element={<AdminOnly><StaffPage /></AdminOnly>} />
+        <Route path="/contracts" element={<AdminOnly><ContractsPage /></AdminOnly>} />
+        <Route path="/managers" element={<AdminOnly><ManagersPage /></AdminOnly>} />
         <Route path="/suppliers" element={<SuppliersPage />} />
         <Route path="/purchases" element={<PurchasesPage />} />
         <Route path="/purchases/new" element={<CreatePurchasePage />} />
         <Route path="/purchases/:id" element={<PurchaseDetailPage />} />
         <Route path="/ingredients" element={<IngredientsPage />} />
-        <Route path="/recipes" element={<RecipesPage />} />
-        <Route path="/production" element={<ProductionPage />} />
       </Route>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFoundPage />} />

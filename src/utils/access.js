@@ -1,5 +1,6 @@
 export const ADMIN_ROLES = new Set(['MASTER_ADMIN', 'ADMIN']);
-export const OPERATIONAL_ROLES = new Set(['MASTER_ADMIN', 'ADMIN', 'STAFF']);
+export const OPERATIONAL_ROLES = new Set(['MASTER_ADMIN', 'ADMIN', 'CANTEEN_MANAGER']);
+export const isCanteenManager = user => user?.role === 'CANTEEN_MANAGER';
 
 export function hasRole(user, roles) {
   if (!user?.role) return false;
