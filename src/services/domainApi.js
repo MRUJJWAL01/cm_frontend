@@ -16,7 +16,7 @@ export const recipesApi={list:()=>api.get('/recipes'),get:(id)=>api.get(`/recipe
 export const productionApi={list:()=>api.get('/production'),create:(body)=>api.post('/production',body)};
 export const staffApi={list:(params)=>api.get('/staff',{params}),create:(body)=>api.post('/staff',body),update:(id,body)=>api.put(`/staff/${id}`,body),remove:(id)=>api.delete(`/staff/${id}`)};
 
-export const canteensApi={list:()=>api.get('/canteens'),get:(id)=>api.get(`/canteens/${id}`),eligibleUsers:()=>api.get('/canteens/eligible-users'),create:(body)=>api.post('/canteens',body),update:(id,body)=>api.put(`/canteens/${id}`,body),assignUser:(id,userId)=>api.post(`/canteens/${id}/users`,{userId}),unassignUser:(id,userId)=>api.delete(`/canteens/${id}/users/${userId}`)};
+export const canteensApi={list:()=>api.get('/canteens'),get:(id)=>api.get(`/canteens/${id}`),eligibleUsers:()=>api.get('/canteens/eligible-users'),lookupPincode:(pincode)=>api.get(`/canteens/pincode/${pincode}`),create:(body)=>api.post('/canteens',body),update:(id,body)=>api.put(`/canteens/${id}`,body),assignUser:(id,userId)=>api.post(`/canteens/${id}/users`,{userId}),unassignUser:(id,userId)=>api.delete(`/canteens/${id}/users/${userId}`)};
 
 export const contractsApi={list:(params)=>api.get('/contracts',{params}),get:(id)=>api.get(`/contracts/${id}`),create:(body)=>api.post('/contracts',body),update:(id,body)=>api.put(`/contracts/${id}`,body)};
 

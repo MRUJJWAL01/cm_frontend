@@ -192,3 +192,26 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   input,select,textarea,button{font-size:16px}
 }
 .brand-logo-placeholder{width:36px;height:36px;border-radius:10px;object-fit:contain;flex:0 0 auto}.sidebar.collapsed .brand-logo-placeholder{width:34px;height:34px}
+
+/* Part 50: operational entry forms use a right-side, full-height workspace drawer. */
+.overlay{place-items:stretch end;padding:0}
+.modal.modal-drawer{width:min(620px,100vw);height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;overflow:hidden;animation:drawer-in .18s ease-out}
+.modal.modal-drawer.modal-wide{width:min(900px,100vw)}
+.modal.modal-drawer .modal-head{flex:0 0 auto}
+.modal.modal-drawer .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto}
+.modal.modal-drawer .modal-footer{flex:0 0 auto;background:#fff}
+.modal.modal-dialog{place-self:center;width:min(540px,calc(100vw - 32px));height:auto;max-height:calc(100dvh - 32px);border-radius:14px;overflow:auto}
+@keyframes drawer-in{from{transform:translateX(24px);opacity:.75}to{transform:translateX(0);opacity:1}}
+@media(max-width:640px){.modal.modal-drawer,.modal.modal-drawer.modal-wide{width:100vw}.modal.modal-drawer .form-grid{grid-template-columns:1fr}}
+
+/* Part 51: compact operational forms, right-side drawers and searchable master selectors */
+.overlay:has(.modal-drawer){place-items:stretch end;padding:0}
+.modal.modal-drawer{place-self:stretch end;margin:0;border-radius:0!important;height:100dvh!important;max-height:100dvh!important}
+.search-select{position:relative;width:100%}.search-select>input{width:100%}.search-select-menu{position:absolute;z-index:180;top:calc(100% + 5px);left:0;right:0;background:#fff;border:1px solid var(--border-strong);border-radius:10px;box-shadow:0 14px 36px rgba(15,23,42,.16);padding:5px;max-height:300px;overflow:auto}.search-select-menu button{width:100%;border:0;background:#fff;text-align:left;padding:9px 10px;border-radius:7px;display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--text)}.search-select-menu button:hover,.search-select-menu button:focus{background:var(--primary-soft);outline:0}.search-select-menu strong{font-size:13px}.search-select-menu small{color:var(--muted);white-space:nowrap}.search-select-empty{padding:12px;color:var(--muted);font-size:12px}
+.purchase-create-grid{grid-template-columns:minmax(0,1fr) 300px}.purchase-create-grid>.purchase-items-section{grid-column:1}.purchase-summary{grid-column:2;grid-row:1 / span 3;top:78px;padding:18px}.purchase-summary h2{font-size:20px;margin-top:0}.purchase-summary label{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:10px;margin:8px 0}.purchase-summary label input{width:100%;min-width:0;border:1px solid var(--border-strong);border-radius:8px;padding:8px 9px}.purchase-summary .summary-line{padding:9px 0}.purchase-items-section>.panel{box-shadow:none;background:#fbfcfe}.purchase-items-section .form-grid{gap:12px}
+@media(max-width:1100px){.purchase-create-grid{grid-template-columns:1fr!important}.purchase-create-grid>section,.purchase-create-grid>.purchase-items-section,.purchase-summary{grid-column:1!important;grid-row:auto!important}.purchase-summary{position:static!important}}
+/* Part 53: daily sales uses the same full-height operational drawer contract. */
+.modal-drawer .drawer-form{height:100%;display:flex;flex-direction:column;min-height:0}
+.modal-drawer .drawer-form>.form-grid,.modal-drawer .drawer-form>.table-scroll,.modal-drawer .drawer-form>.muted-text,.modal-drawer .drawer-form>.summary-list{margin-left:24px;margin-right:24px}
+.modal-drawer .drawer-form>.table-scroll{flex:1 1 auto;min-height:220px;overflow:auto}
+.modal-drawer .drawer-form>.modal-actions{flex:0 0 auto;margin-top:auto;background:#fff;border-top:1px solid var(--border,#e5e7eb);padding:16px 24px}

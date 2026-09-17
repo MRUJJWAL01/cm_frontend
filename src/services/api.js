@@ -45,6 +45,29 @@ export const allowSessionRefresh = () => { refreshBlocked = false; };
 export const getAccessToken = () => accessToken;
 export const setSessionExpiredHandler = (handler) => { onSessionExpired = handler; };
 
+// Collapse only concurrent identical GETs. This avoids StrictMode/component overlap
+// causing duplicate reads without caching stale business data after the request settles.
+const inFlightGets = new Map();
+const axiosGet = api.get.bind(api);
+api.get = (url, config = {}) => {
+  const params = config?.params ? JSON.stringify(stable(config.params)) : '';
+  const key = `${activeCanteenId || ''}|${String(url)}|${params}`;
+  const existing = inFlightGets.get(key);
+  if (existing) return existing;
+  const request = axiosGet(url, config).finally(() => inFlightGets.delete(key));
+  inFlightGets.set(key, request);
+  return request;
+};
+
+const safeApiError = (error) => ({
+  method: String(error?.config?.method || 'GET').toUpperCase(),
+  url: String(error?.config?.url || ''),
+  status: error?.response?.status || null,
+  code: error?.code || null,
+  requestId: error?.response?.data?.requestId || null,
+  message: error?.response?.data?.message || error?.message || 'Request failed',
+});
+
 export async function refreshAccessToken() {
   // A terminal refresh failure means there is no usable session. Do not let later
   // 401s start a new refresh/replay chain until an explicit login succeeds.
@@ -117,6 +140,10 @@ api.interceptors.response.use(
     const url = String(original?.url || '');
     const isAuthEndpoint = url.includes('/auth/');
     const skipRefresh = Boolean(original?._skipAuthRefresh);
+
+    if (!(status === 401 && url.includes('/auth/refresh'))) {
+      console.error('[API ERROR]', safeApiError(error));
+    }
 
     // Only authentication failure (401) on a protected request can trigger refresh.
     // 403 and other authorization/business errors are returned untouched.
