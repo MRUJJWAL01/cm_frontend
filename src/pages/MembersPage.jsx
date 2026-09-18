@@ -22,11 +22,11 @@ export default function MembersPage(){
   const openCreate=()=>{setEditing(null);setForm(blank);setFormError('');setOpen(true)};
   const openEdit=(member)=>{setEditing(member);setForm({name:member.name||'',email:member.email||'',mobile:member.mobile||'',password:'',department:member.department||'',status:member.status||'ACTIVE'});setFormError('');setOpen(true)};
   const close=()=>{if(!busy){setOpen(false);setEditing(null);setFormError('')}};
-  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');if(!editing&&!isEmail(form.email)){setFormError('Enter a valid email address.');return}setBusy(true);try{
+  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');if(!editing&&!isEmail(form.email)){const message='Enter a valid email address.';setFormError(message);toast(message,'error');return}setBusy(true);try{
     if(editing){await api.put(`/members/${idOf(editing)}`,{name:form.name.trim(),mobile:form.mobile.trim(),department:form.department.trim(),status:form.status});toast('Member updated')}
     else{await api.post('/members',{name:form.name.trim(),email:form.email.trim(),password:form.password,mobile:form.mobile.trim(),department:form.department.trim(),role:'MEMBER',status:form.status});toast('Member created')}
     setOpen(false);setEditing(null);setForm(blank);await load();
-  }catch(e){setFormError(errorMessage(e))}finally{setBusy(false)}};
+  }catch(e){const message=errorMessage(e);setFormError(message);toast(message,'error')}finally{setBusy(false)}};
   const cols=[
     {key:'name',label:'Member',render:r=><div className="member-cell">{r.profileImage?<img className="member-avatar" src={r.profileImage} alt=""/>:<span className="member-avatar member-avatar-fallback"><Users size={16}/></span>}<div><strong>{r.name}</strong><div className="subtext">{r.email}</div></div></div>},
     {key:'mobile',label:'Mobile',render:r=>r.mobile||'—'},

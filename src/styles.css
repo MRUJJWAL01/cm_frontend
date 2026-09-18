@@ -231,6 +231,27 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .modal-drawer .drawer-form>.form-grid,.modal-drawer .drawer-form>.table-scroll,.modal-drawer .drawer-form>.muted-text,.modal-drawer .drawer-form>.summary-list{margin-left:24px;margin-right:24px}
 .modal-drawer .drawer-form>.table-scroll{flex:1 1 auto;min-height:220px;overflow:auto}
 .modal-drawer .drawer-form>.modal-actions{flex:0 0 auto;margin-top:auto;background:#fff;border-top:1px solid var(--border,#e5e7eb);padding:16px 24px}
+.daily-sales-drawer.modal-wide{width:min(1040px,100vw)}
+.daily-sales-form{background:#f8fafc}
+.daily-sales-form .modal-head,.daily-sales-form .modal-actions{background:#fff}
+.daily-sales-body{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 24px 14px;display:grid;gap:14px}
+.daily-sales-meta{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:10px}
+.daily-sales-meta label{display:grid;gap:6px;min-width:0;color:#344054;font-size:12px;font-weight:800}
+.daily-sales-meta label span,.daily-sales-field span,.daily-sales-row-total span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.045em}
+.daily-sales-meta input,.daily-sales-field input{width:100%;height:38px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;color:var(--text);padding:0 10px;outline:none}
+.daily-sales-meta input:focus,.daily-sales-field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(36,83,184,.12)}
+.daily-sales-entry-head,.daily-sales-entry-row{display:grid;grid-template-columns:minmax(135px,1.1fr) repeat(4,minmax(105px,.85fr)) minmax(116px,.8fr);gap:10px;align-items:center}
+.daily-sales-entry-head{position:sticky;top:-18px;z-index:2;padding:10px 14px;background:#eef3ff;border:1px solid #dbe5ff;border-radius:10px;color:#526173;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.045em}
+.daily-sales-entry-list{display:grid;gap:9px}
+.daily-sales-entry-row{min-height:78px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.daily-sales-entry-row:focus-within{border-color:#9db5f4;box-shadow:0 0 0 3px rgba(36,83,184,.1)}
+.daily-sales-category{display:grid;gap:2px;min-width:0}.daily-sales-category strong{color:var(--strong);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.daily-sales-category span{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily-sales-field{display:grid;gap:5px;min-width:0}.daily-sales-field span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.daily-sales-field input{text-align:right;font-size:13px}.daily-sales-field input[readonly]{background:#f7f9fc;color:#475467}.daily-sales-field.is-disabled input{background:#f2f4f7;color:#98a2b3;border-color:#e4e7ec}
+.daily-sales-row-total{display:grid;gap:2px;text-align:right}.daily-sales-row-total strong{color:var(--strong);font-size:15px}
+.daily-sales-summary{flex:0 0 auto;margin:0 24px 14px;padding:13px 16px;background:#fff;border:1px solid var(--border);border-radius:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.daily-sales-summary>div{display:grid;gap:2px}.daily-sales-summary span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.045em}.daily-sales-summary strong{font-size:18px;color:var(--strong)}.daily-sales-grand{padding-left:14px;border-left:1px solid var(--border)}.daily-sales-grand strong{color:var(--primary);font-size:22px}
+@media(max-width:980px){.daily-sales-entry-head{display:none}.daily-sales-entry-row{grid-template-columns:1fr 1fr}.daily-sales-category,.daily-sales-row-total{grid-column:1/-1}.daily-sales-field span{position:static;width:auto;height:auto;clip:auto;white-space:normal}.daily-sales-row-total{grid-template-columns:1fr auto;align-items:center;text-align:left;padding-top:10px;border-top:1px solid var(--border)}.daily-sales-summary{grid-template-columns:1fr 1fr}.daily-sales-grand{grid-column:1/-1;border-left:0;border-top:1px solid var(--border);padding:12px 0 0}}
+@media(max-width:640px){.daily-sales-body{padding:14px}.daily-sales-meta,.daily-sales-entry-row,.daily-sales-summary{grid-template-columns:1fr}.daily-sales-summary{margin:0 14px 12px}.daily-sales-form .modal-actions{padding:14px}.daily-sales-form .modal-actions .btn{flex:1}.daily-sales-grand{padding-top:10px}}
 
 
 

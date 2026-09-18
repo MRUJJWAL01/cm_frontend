@@ -18,7 +18,7 @@ export default function StaffPage(){
  const {user}=useAuth(); const canManage=isOperational(user);
  const [rows,setRows]=useState([]),[canteens,setCanteens]=useState([]),[canteenId,setCanteenId]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[q,setQ]=useState(''),[status,setStatus]=useState('');
  const [open,setOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(empty),[saving,setSaving]=useState(false),[remove,setRemove]=useState(null),[removing,setRemoving]=useState(false);
- const {push}=useToast();
+ const push=useToast();
  const load=useCallback(async()=>{setLoading(true);setError('');try{const [r,c]=await Promise.all([api.get('/staff',{params:{...(q&&{q}),...(status&&{status}),...(canteenId&&{canteenId})}}),canteensApi.list()]);setRows(r.data?.data?.staff||[]);setCanteens(c.data?.data?.canteens||[])}catch(e){setError(message(e))}finally{setLoading(false)}},[q,status,canteenId]);
  useEffect(()=>{const t=setTimeout(load,250);return()=>clearTimeout(t)},[load]);
  const startCreate=()=>{setEditing(null);setForm({...empty});setOpen(true)};
