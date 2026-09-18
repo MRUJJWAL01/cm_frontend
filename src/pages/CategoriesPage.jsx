@@ -18,7 +18,7 @@ export default function CategoriesPage(){
   const startAdd=()=>{setEditing(null);setForm(blank);setFormError('');setOpen(true)};
   const startEdit=row=>{setEditing(row);setForm({name:row.name||'',description:row.description||'',status:row.status||'ACTIVE'});setFormError('');setOpen(true)};
   const close=()=>{if(busy)return;setOpen(false);setEditing(null);setFormError('')};
-  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');setBusy(true);try{const payload=payloadOf(form);const r=editing?await api.put(`/categories/${idOf(editing)}`,payload):await api.post('/categories',payload);toast(r.data?.message||`Category ${editing?'updated':'created'}`);close();await load()}catch(e){setFormError(errorMessage(e))}finally{setBusy(false)}};
+  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');setBusy(true);try{const payload=payloadOf(form);const r=editing?await api.put(`/categories/${idOf(editing)}`,payload):await api.post('/categories',payload);toast(r.data?.message||`Category ${editing?'updated':'created'}`);close();await load()}catch(e){const message=errorMessage(e);setFormError(message);toast(message,'error')}finally{setBusy(false)}};
   const remove=async()=>{if(!confirming)return;setBusy(true);try{const r=await api.delete(`/categories/${idOf(confirming)}`);toast(r.data?.message||'Category deleted or deactivated');setConfirming(null);await load()}catch(e){toast(errorMessage(e),'error');setConfirming(null)}finally{setBusy(false)}};
   const cols=[
     {key:'name',label:'Category',render:r=><strong>{r.name}</strong>},

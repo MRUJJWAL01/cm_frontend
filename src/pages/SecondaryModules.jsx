@@ -12,7 +12,7 @@ const err=e=>e?.response?.data?.message||e?.message||'Request failed';
 
 function ModulePage({title,description,endpoint,dataKey,columns,fields=[],createLabel}){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[open,setOpen]=useState(false),[saving,setSaving]=useState(false),[form,setForm]=useState({});
- const {push}=useToast();
+ const push=useToast();
  const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await api.get(endpoint);setRows(r.data?.data?.[dataKey]||[])}catch(e){setError(err(e))}finally{setLoading(false)}},[endpoint,dataKey]);
  useEffect(()=>{load()},[load]);
  const submit=async e=>{e.preventDefault();if(saving)return;const payload={};for(const f of fields){const v=form[f.name];if(v!==''&&v!=null){if(f.type==='number'){const n=finiteNumber(v);if(n===null){push(`${f.label} must be a valid number.`,'error');return}payload[f.name]=n}else payload[f.name]=typeof v==='string'?v.trim():v}}setSaving(true);try{await api.post(endpoint,payload);push(`${title.slice(0,-1)||title} created`,'success');setOpen(false);setForm({});try{await load()}catch{push('Saved successfully, but the list could not be refreshed. Use Refresh to reload it.','error')}}catch(e){push(err(e),'error')}finally{setSaving(false)}};
