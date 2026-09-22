@@ -30,7 +30,7 @@ const tinyHash = (text) => {
 const newRequestKey = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 const criticalMutation = (method, url) => {
   if (!['post','put','patch','delete'].includes(String(method || '').toLowerCase())) return false;
-  return [/^\/canteens(?:\/|$)/,/^\/contracts(?:\/|$)/,/^\/purchases(?:\/|$)/,/^\/ingredients\/(receive|adjust|wastage)(?:\/|$)/,/^\/consumption(?:\/|$)/,/^\/daily-sales(?:\/|$)/,/^\/expenses(?:\/|$)/,/^\/managers(?:\/|$)/,/^\/auth\/(forgot-password|reset-password|change-password)(?:\/|$)/,/^\/gas(?:\/|$)/].some((r) => r.test(String(url || '')));
+  return [/^\/canteens(?:\/|$)/,/^\/contracts(?:\/|$)/,/^\/purchases(?:\/|$)/,/^\/ingredients\/(receive|adjust|wastage)(?:\/|$)/,/^\/consumption(?:\/|$)/,/^\/daily-sales(?:\/|$)/,/^\/expenses(?:\/|$)/,/^\/(?:managers|staff)(?:\/|$)/,/^\/auth\/(forgot-password|reset-password|change-password)(?:\/|$)/,/^\/gas(?:\/|$)/].some((r) => r.test(String(url || '')));
 };
 
 let activeCanteenId = null;
@@ -100,6 +100,7 @@ export async function refreshAccessToken() {
 
 api.interceptors.request.use((config) => {
   if (criticalMutation(config.method, config.url)) {
+    if(config.url?.startsWith('/staff')){const logs=console;logs.info('Preparing idempotent staff request');if(!globalThis.crypto?.randomUUID)logs.error('Secure UUID unavailable for request key')} 
     config.headers = config.headers || {};
     if (!config.headers['Idempotency-Key']) {
       const signature = tinyHash(JSON.stringify(stable({ method: config.method, url: config.url, data: config.data, canteen: activeCanteenId })));

@@ -8,13 +8,14 @@ import DayBookPage from '../pages/DayBookPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage';
 import CanteensPage from '../pages/CanteensPage.jsx';
 import { SuppliersPage } from '../pages/SecondaryModules';
+import ManagersPage from '../pages/ManagersPage';
 import StaffPage from '../pages/StaffPage';
+import {useEffect} from 'react';
 import PurchasesPage from '../pages/PurchasesPage';
 import CreatePurchasePage from '../pages/CreatePurchasePage';
 import PurchaseDetailPage from '../pages/PurchaseDetailPage';
 import { Loading } from '../components/UI';
 import ContractsPage from '../pages/ContractsPage.jsx';
-import ManagersPage from '../pages/ManagersPage.jsx';
 import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from '../pages/ResetPasswordPage.jsx';
@@ -39,7 +40,12 @@ function ProtectedRoute() {
   return <AppLayout />;
 }
 
-function AdminOnly({children}) { const {user}=useAuth(); return isAdmin(user)?children:<Navigate to="/dashboard" replace/>; }
+function AdminOnly({children}) {
+  const {user}=useAuth();
+  const allowed=isAdmin(user);
+  useEffect(()=>{const logs=console;if(allowed)logs.info('Admin page access allowed');else logs.error('Admin page access denied')},[allowed]);
+  return allowed?children:<Navigate to="/dashboard" replace/>;
+}
 
 function LoginRoute() {
   const { user } = useAuth();
@@ -64,7 +70,7 @@ export default function AppRoutes() {
         <Route path="/daily-sales" element={<DailySalesPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/day-book" element={<DayBookPage />} />
-        <Route path="/staff" element={<StaffPage />} />
+        <Route path="/staff" element={<AdminOnly><StaffPage /></AdminOnly>} />
         <Route path="/contracts" element={<AdminOnly><ContractsPage /></AdminOnly>} />
         <Route path="/managers" element={<AdminOnly><ManagersPage /></AdminOnly>} />
         <Route path="/suppliers" element={<SuppliersPage />} />

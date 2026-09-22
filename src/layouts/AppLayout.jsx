@@ -1,57 +1,270 @@
-import {createElement,useEffect,useState} from 'react';
-import {NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom';
-import {LayoutDashboard,ShoppingCart,Utensils,Tags,Users,Boxes,CreditCard,ReceiptText,BarChart3,LogOut,Menu,ChevronLeft,ChevronRight,ChevronDown,Building2,Truck,ClipboardList,FlaskConical,BookOpen,Factory,UserRoundCog,FileSignature,X,IndianRupee,Flame,NotebookTabs,WalletCards,CalendarCheck2} from 'lucide-react';
-import {useAuth} from '../context/AuthContext';
-import {isAdmin} from '../utils/access';
-import {useCanteen} from '../context/CanteenContext';
+import { createElement, useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Users,
+  Boxes,
+  BarChart3,
+  LogOut,
+  Menu,
+  ChevronLeft,
+  ChevronRight,
+  Building2,
+  Truck,
+  ClipboardList,
+  BookOpen,
+  UserRoundCog,
+  FileSignature,
+  X,
+  IndianRupee,
+  Flame,
+  NotebookTabs,
+  WalletCards,
+  CalendarCheck2,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { isAdmin } from "../utils/access";
+import { useCanteen } from "../context/CanteenContext";
 
-const groups=[
-  {label:'Overview',items:[['/dashboard','Dashboard',LayoutDashboard],['/canteens','Canteens',Building2],['/contracts','Contracts',FileSignature],['/managers','Canteen Managers',UserRoundCog]]},
-  {label:'Daily Operations',items:[['/kitchen-stock','Current Stock',Boxes],['/purchases','Purchases',ClipboardList],['/consumption','Consumption',NotebookTabs],['/gas','Gas',Flame],['/daily-sales','Sales',IndianRupee],['/expenses','Manual Expenses',WalletCards]]},
-  {label:'Supply & People',items:[['/suppliers','Suppliers',Truck],['/staff','Staff',Users]]},
-  {label:'Reports',items:[['/daily-closing','Daily Closing',CalendarCheck2],['/day-book','Day Book',BookOpen],['/reports','Reports',BarChart3]]},
+const groups = [
+  { label: "Overview", items: [["/dashboard", "Dashboard", LayoutDashboard]] },
+  {
+    label: "Daily Operations",
+    items: [
+      ["/kitchen-stock", "Current Stock", Boxes],
+      ["/purchases", "Purchases", ClipboardList],
+      ["/consumption", "Consumption", NotebookTabs],
+      ["/gas", "Gas", Flame],
+      ["/daily-sales", "Sales", IndianRupee],
+      ["/expenses", "Manual Expenses", WalletCards],
+    ],
+  },
+  {
+    label: "Reports",
+    items: [
+      ["/reports", "Reports", BarChart3],
+      ["/daily-closing", "Daily Closing", CalendarCheck2],
+      ["/day-book", "Day Book", BookOpen],
+    ],
+  },
+  {
+    label: "Management",
+    items: [
+      ["/canteens", "Canteens", Building2],
+      ["/contracts", "Contracts", FileSignature],
+      ["/managers", "Manager", UserRoundCog],
+      ["/staff", "Staff", Users],
+    ],
+  },
+ 
+  { label: "Suppliers", items: [["/suppliers", "Suppliers", Truck]] },
 ];
-const flat=groups.flatMap(g=>g.items);
-const routeMatches=(path,to)=>path===to||path.startsWith(`${to}/`);
-const logs=console;
+const flat = groups.flatMap((g) => g.items);
+const routeMatches = (path, to) => path === to || path.startsWith(`${to}/`);
+const logs = console;
 
-export default function AppLayout(){
-  const [collapsed,setCollapsed]=useState(false);
-  const [mobile,setMobile]=useState(false);
-  const {user,logout}=useAuth();
-  const {canteens,activeCanteenId,activeCanteen,selectCanteen}=useCanteen();
-  const navigate=useNavigate();
-  const location=useLocation();
-  const current=[...flat].sort((a,b)=>b[0].length-a[0].length).find(([path])=>routeMatches(location.pathname,path));
-  const title=current?.[1]||'Canteen Operations';
-  const adminOnly=new Set(['/canteens','/contracts','/managers','/members']);
-  const visibleGroups=groups.map(group=>({...group,items:group.items.filter(([to])=>!adminOnly.has(to)||isAdmin(user))})).filter(group=>group.items.length);
+export default function AppLayout() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const { user, logout } = useAuth();
+  const { canteens, activeCanteenId, activeCanteen, selectCanteen } =
+    useCanteen();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const current = [...flat]
+    .sort((a, b) => b[0].length - a[0].length)
+    .find(([path]) => routeMatches(location.pathname, path));
+  const title = current?.[1] || "Canteen Operations";
+  const adminOnly = new Set([
+    "/canteens",
+    "/contracts",
+    "/managers",
+    "/members",
+    "/staff",
+  ]);
+  const visibleGroups = groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(([to]) => !adminOnly.has(to) || isAdmin(user)),
+    }))
+    .filter((group) => group.items.length);
 
-  useEffect(()=>{setMobile(false)},[location.pathname]);
-  useEffect(()=>{
-    if(!mobile)return undefined;
-    const onKey=e=>{if(e.key==='Escape')setMobile(false)};
-    document.addEventListener('keydown',onKey);document.body.classList.add('nav-open');
-    return()=>{document.removeEventListener('keydown',onKey);document.body.classList.remove('nav-open')};
-  },[mobile]);
+  useEffect(() => {
+    setMobile(false);
+  }, [location.pathname]);
+  useEffect(() => {
+    if (!mobile) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobile(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("nav-open");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("nav-open");
+    };
+  }, [mobile]);
 
-  const signout=async()=>{await logout();navigate('/login',{replace:true})};
-  const handleCanteenChange=e=>{logs.info('Changing active canteen',{canteenId:e.target.value,path:location.pathname});selectCanteen(e.target.value)};
-  return <div className="app-shell">
-    <aside id="primary-navigation" aria-label="Primary navigation" className={`sidebar ${collapsed?'collapsed':''} ${mobile?'mobile-open':''}`}>
-      <div className="brand-row"><img className="brand-logo-placeholder" src="/krishna.jpeg" alt=""/><div className="brand-copy"><strong>Krishna Facility</strong><span>Canteen Operations</span></div><button className="sidebar-close" aria-label="Close navigation" onClick={()=>setMobile(false)}><X size={18}/></button></div>
-      {isAdmin(user)?<NavLink className="scope-card" to="/canteens"><Building2 size={17}/><div><span>Operator structure</span><strong>Manage Canteens</strong></div><ChevronDown size={14}/></NavLink>:<div className="scope-card"><Building2 size={17}/><div><span>Assigned canteen</span><strong>{activeCanteen?.name||'Canteen'}</strong></div></div>}
-      <nav className="side-nav">{visibleGroups.map(group=><div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(([to,label,Icon])=><NavLink key={to} to={to} className={()=>`side-link ${((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'active':''}`} aria-current={((to==='/inventory'&&location.pathname!=='/inventory')?false:routeMatches(location.pathname,to))?'page':undefined} title={collapsed?label:undefined}>{createElement(Icon,{size:18})}<span>{label}</span></NavLink>)}</div>)}</nav>
-      <div className="sidebar-user"><div className="avatar sidebar-avatar">{(user?.name||'A').slice(0,2).toUpperCase()}</div><div><strong>{user?.name||'Admin'}</strong><span>{user?.role||'ADMIN'}</span></div><button className="sidebar-logout" aria-label="Logout" title="Logout" onClick={signout}><LogOut size={16}/></button></div>
-      <button className="collapse-control" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}>{collapsed?<ChevronRight size={18}/>:<ChevronLeft size={18}/>}<span>Collapse sidebar</span></button>
-    </aside>
-    {mobile&&<button className="mobile-backdrop" aria-label="Close navigation" onClick={()=>setMobile(false)}/>} 
-    <main className={`main-shell ${collapsed?'sidebar-collapsed':''}`}>
-      <header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded={mobile} onClick={()=>setMobile(true)}><Menu size={19}/></button><div className="breadcrumb" aria-label="Breadcrumb"><span>Krishna Facility</span><b>/</b><strong>{title}</strong></div></div><div className="top-actions">{isAdmin(user)?<label className="canteen-switcher"><Building2 size={16}/><select aria-label="Active canteen" value={activeCanteenId} onChange={handleCanteenChange}>{canteens.map(c=><option key={c.id} value={c.id}>{c.name}{c.siteName?` — ${c.siteName}`:''}</option>)}</select></label>:<div className="canteen-switcher"><Building2 size={16}/><strong>{activeCanteen?.name||'Assigned canteen'}</strong></div>}<div className="user-chip" aria-label={`Signed in as ${user?.name||'Admin'}, ${user?.role||'ADMIN'}`}><div className="avatar">{(user?.name||'A').slice(0,2).toUpperCase()}</div><div><strong>{user?.name||'Admin'}</strong><span>{user?.role||'ADMIN'}</span></div></div></div></header>
-      <div className="content"><Outlet key={activeCanteenId||'no-canteen'}/></div>
-    </main>
-  </div>
+  const signout = async () => {
+    logs.info("Signing out");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      logs.error("Sign out failed", { message: error.message });
+    }
+  };
+  const handleCanteenChange = (e) => {
+    logs.info("Changing active canteen", {
+      canteenId: e.target.value,
+      path: location.pathname,
+    });
+    selectCanteen(e.target.value);
+  };
+  return (
+    <div className="app-shell">
+      <aside
+        id="primary-navigation"
+        aria-label="Primary navigation"
+        className={`sidebar ${collapsed ? "collapsed" : ""} ${mobile ? "mobile-open" : ""}`}
+      >
+        <div className="brand-row">
+          <img className="brand-logo-placeholder" src="/krishna.jpeg" alt="" />
+          <div className="brand-copy">
+            <strong>Krishna Facility</strong>
+            <span>Canteen Operations</span>
+          </div>
+          <button
+            className="sidebar-close"
+            aria-label="Close navigation"
+            onClick={() => setMobile(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+       
+        <nav className="side-nav">
+          {visibleGroups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <span className="nav-label">{group.label}</span>
+              {group.items.map(([to, label, Icon]) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  className={() =>
+                    `side-link ${(to === "/inventory" && location.pathname !== "/inventory" ? false : routeMatches(location.pathname, to)) ? "active" : ""}`
+                  }
+                  aria-current={
+                    (
+                      to === "/inventory" && location.pathname !== "/inventory"
+                        ? false
+                        : routeMatches(location.pathname, to)
+                    )
+                      ? "page"
+                      : undefined
+                  }
+                  title={collapsed ? label : undefined}
+                >
+                  {createElement(Icon, { size: 18 })}
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+           <div className="sidebar-user sidebar-user-top">
+          <div className="avatar sidebar-avatar">
+            {(user?.name || "A").slice(0, 2).toUpperCase()}
+          </div>
+          <div>
+            <strong>{user?.name || "Admin"}</strong>
+            <span>{user?.role || "ADMIN"}</span>
+          </div>
+          <button
+            className="sidebar-logout"
+            aria-label="Logout"
+            title="Logout"
+            onClick={signout}
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
+        <button
+          className="collapse-control"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed((v) => !v)}
+        >
+          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          <span>Collapse sidebar</span>
+        </button>
+      </aside>
+      {mobile && (
+        <button
+          className="mobile-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMobile(false)}
+        />
+      )}
+      <main className={`main-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              className="icon-btn mobile-menu"
+              aria-label="Open navigation"
+              aria-controls="primary-navigation"
+              aria-expanded={mobile}
+              onClick={() => setMobile(true)}
+            >
+              <Menu size={19} />
+            </button>
+            <div className="breadcrumb" aria-label="Breadcrumb">
+              <span>Krishna Facility</span>
+              <b>/</b>
+              <strong>{title}</strong>
+            </div>
+          </div>
+          <div className="top-actions">
+            {isAdmin(user) || canteens.length > 1 ? (
+              <label className="canteen-switcher">
+                <Building2 size={16} />
+                <select
+                  aria-label="Active canteen"
+                  value={activeCanteenId}
+                  onChange={handleCanteenChange}
+                >
+                  {canteens.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {c.siteName ? ` — ${c.siteName}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <div className="canteen-switcher">
+                <Building2 size={16} />
+                <strong>{activeCanteen?.name || "Assigned canteen"}</strong>
+              </div>
+            )}
+            <div
+              className="user-chip"
+              aria-label={`Signed in as ${user?.name || "Admin"}, ${user?.role || "ADMIN"}`}
+            >
+              <div className="avatar">
+                {(user?.name || "A").slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <strong>{user?.name || "Admin"}</strong>
+                <span>{user?.role || "ADMIN"}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div className="content">
+          <Outlet key={activeCanteenId || "no-canteen"} />
+        </div>
+      </main>
+    </div>
+  );
 }
-
-
-

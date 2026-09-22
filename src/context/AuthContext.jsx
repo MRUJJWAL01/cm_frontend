@@ -1,3 +1,4 @@
+import {clearAllDrafts} from '../utils/canteenDraft';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { allowSessionRefresh, invalidateSession, refreshAccessToken, setAccessToken, setSessionExpiredHandler } from '../services/api';
 import { authApi } from '../services/domainApi';
@@ -10,6 +11,7 @@ export function AuthProvider({ children }) {
   const hydrationStarted = useRef(false);
 
   const clearSession = useCallback(() => {
+    clearAllDrafts();
     invalidateSession();
     setUser(null);
   }, []);
