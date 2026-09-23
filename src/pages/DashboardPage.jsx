@@ -1,6 +1,6 @@
 ﻿import {createElement,useCallback,useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {AlertTriangle,ArrowRight,IndianRupee,NotebookTabs,ShoppingCart,TrendingDown,TrendingUp,WalletCards} from 'lucide-react';
+import {AlertTriangle,ArrowRight,Boxes,IndianRupee,NotebookTabs,ShoppingCart,TrendingDown,TrendingUp,WalletCards} from 'lucide-react';
 import api from '../services/api';
 import {errorMessage,money} from '../utils/format';
 import {ErrorState,Loading,PageHeader} from '../components/UI';
@@ -29,6 +29,7 @@ export default function DashboardPage(){
     {label:'Net Profit / Loss',value:money(net),icon:net>=0?TrendingUp:TrendingDown,to:reportLink(reportDate,'Daily Closing'),detail:net>=0?'Profit today':'Loss today',tone:profitTone},
     {label:'Manual Expenses',value:money(totals.expenses),icon:WalletCards,to:reportLink(reportDate,'Daily Expenses'),detail:'Expense entries'},
     {label:'Purchases',value:money(totals.purchases),icon:ShoppingCart,to:reportLink(reportDate,'Purchases'),detail:'Purchase receipts'},
+    {label:'Total Stock Value',value:money(totals.stockValue),icon:Boxes,to:`/kitchen-stock?date=${encodeURIComponent(reportDate)}`,detail:'Current inventory value'},
     {label:'Consumption Cost',value:money(totals.consumption),icon:NotebookTabs,to:reportLink(reportDate,'Daily Consumption'),detail:'Consumption details'},
     {label:'Low Stock',value:totals.lowStock,icon:AlertTriangle,to:`/kitchen-stock?date=${encodeURIComponent(reportDate)}`,detail:'Stock attention'},
   ];
