@@ -7,7 +7,7 @@ import ReportsPage from '../pages/ReportsPage';
 import DayBookPage from '../pages/DayBookPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage';
 import CanteensPage from '../pages/CanteensPage.jsx';
-import { SuppliersPage } from '../pages/SecondaryModules';
+import SuppliersPage from '../pages/SuppliersPage';
 import ManagersPage from '../pages/ManagersPage';
 import StaffPage from '../pages/StaffPage';
 import {useEffect} from 'react';
