@@ -1,4 +1,4 @@
-import { createElement, useEffect, useState } from "react";
+﻿import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -9,6 +9,7 @@ import {
   Menu,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Building2,
   Truck,
   ClipboardList,
@@ -127,13 +128,6 @@ export default function AppLayout() {
       logs.error("Sign out failed", { message: error.message });
     }
   };
-  const handleCanteenChange = (e) => {
-    logs.info("Changing active canteen", {
-      canteenId: e.target.value,
-      path: location.pathname,
-    });
-    selectCanteen(e.target.value);
-  };
   return (
     <div className="app-shell">
       <aside
@@ -239,21 +233,13 @@ export default function AppLayout() {
           </div>
           <div className="top-actions">
             {isAdmin(user) || canteens.length > 1 ? (
-              <label className="canteen-switcher">
-                <Building2 size={16} />
-                <select
-                  aria-label="Active canteen"
-                  value={activeCanteenId}
-                  onChange={handleCanteenChange}
-                >
-                  {canteens.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                      {c.siteName ? ` — ${c.siteName}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <CanteenSwitcher
+                canteens={canteens}
+                activeCanteenId={activeCanteenId}
+                activeCanteen={activeCanteen}
+                selectCanteen={selectCanteen}
+                path={location.pathname}
+              />
             ) : (
               <div className="canteen-switcher">
                 <Building2 size={16} />
@@ -278,6 +264,98 @@ export default function AppLayout() {
           <Outlet key={activeCanteenId || "no-canteen"} />
         </div>
       </main>
+    </div>
+  );
+}
+
+function canteenLabel(canteen) {
+  if (!canteen) return "Assigned canteen";
+  return `${canteen.name || "Canteen"}${canteen.siteName ? ` — ${canteen.siteName}` : ""}`;
+}
+
+function CanteenSwitcher({ canteens, activeCanteenId, activeCanteen, selectCanteen, path }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const rootRef = useRef(null);
+  const visibleCanteens = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return canteens;
+    return canteens.filter((canteen) => canteenLabel(canteen).toLowerCase().includes(search));
+  }, [canteens, query]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    logs.info("Canteen dropdown opened", { count: canteens.length });
+    const close = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        logs.info("Canteen dropdown closed from keyboard");
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, canteens.length]);
+
+  const choose = (id) => {
+    if (!canteens.some((canteen) => canteen.id === id)) {
+      logs.error("Invalid canteen selection ignored", { canteenId: id });
+      return;
+    }
+    logs.info("Changing active canteen", { canteenId: id, path });
+    selectCanteen(id);
+    setOpen(false);
+    setQuery("");
+  };
+
+  return (
+    <div className="canteen-switcher canteen-switcher-custom" ref={rootRef}>
+      <Building2 size={16} />
+      <button
+        type="button"
+        className="canteen-switcher-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={canteenLabel(activeCanteen)}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{canteenLabel(activeCanteen)}</span>
+        <ChevronDown size={15} />
+      </button>
+      {open && (
+        <div className="canteen-switcher-menu" role="listbox" aria-label="Active canteen">
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search canteen"
+            aria-label="Search canteen"
+          />
+          <div className="canteen-switcher-options">
+            {visibleCanteens.map((canteen) => (
+              <button
+                key={canteen.id}
+                type="button"
+                role="option"
+                aria-selected={canteen.id === activeCanteenId}
+                className={canteen.id === activeCanteenId ? "active" : ""}
+                title={canteenLabel(canteen)}
+                onClick={() => choose(canteen.id)}
+              >
+                <span>{canteen.name}</span>
+                {canteen.siteName && <small>{canteen.siteName}</small>}
+              </button>
+            ))}
+            {!visibleCanteens.length && <div className="canteen-switcher-empty">No canteen found</div>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ if (!configuredBaseUrl) {
 }
 
 const baseURL = configuredBaseUrl.replace(/\/$/, '');
+export const apiBaseURL = baseURL;
 
 export const api = axios.create({
   baseURL,
