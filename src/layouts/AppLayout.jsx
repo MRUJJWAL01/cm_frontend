@@ -21,6 +21,8 @@ import {
   NotebookTabs,
   WalletCards,
   CalendarCheck2,
+  UtensilsCrossed,
+  Tags,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { isAdmin } from "../utils/access";
@@ -37,6 +39,8 @@ const groups = [
       ["/gas", "Gas", Flame],
       ["/daily-sales", "Sales", IndianRupee],
       ["/expenses", "Manual Expenses", WalletCards],
+      ["/foods", "Food Items", UtensilsCrossed],
+      ["/categories", "Categories", Tags],
     ],
   },
   {
@@ -82,12 +86,21 @@ export default function AppLayout() {
     "/members",
     "/staff",
   ]);
+  const operationalOnly = new Set(["/foods", "/categories"]);
   const visibleGroups = groups
     .map((group) => ({
       ...group,
-      items: group.items.filter(([to]) => !adminOnly.has(to) || isAdmin(user)),
+      items: group.items.filter(([to]) => (!adminOnly.has(to) || isAdmin(user)) && (!operationalOnly.has(to) || user?.role !== 'STAFF')),
     }))
     .filter((group) => group.items.length);
+
+  useEffect(() => {
+    logs.info("Navigation visibility resolved", {
+      role: user?.role,
+      groups: visibleGroups.length,
+    });
+    if (!visibleGroups.length) logs.error("Navigation has no visible groups");
+  }, [user?.role, visibleGroups.length]);
 
   useEffect(() => {
     setMobile(false);

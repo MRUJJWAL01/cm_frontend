@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
 import {Pencil,Plus,Search,Utensils} from 'lucide-react';
 import api from '../services/api';
 import {money,errorMessage,idOf} from '../utils/format';
@@ -10,6 +11,7 @@ import {useToast} from '../context/ToastContext';
 
 const blank={name:'',description:'',price:'',category:'',status:'ACTIVE',image:''};
 const toForm=(food)=>({name:food.name||'',description:food.description||'',price:food.price??'',category:idOf(food.category)||food.category||'',status:food.status||'ACTIVE',image:food.image||''});
+const logs=console;
 
 export default function FoodsPage(){
   const [rows,setRows]=useState([]),[cats,setCats]=useState([]),[loading,setLoading]=useState(true);
@@ -17,13 +19,13 @@ export default function FoodsPage(){
   const [open,setOpen]=useState(false),[editing,setEditing]=useState(null),[form,setForm]=useState(blank),[busy,setBusy]=useState(false),[error,setError]=useState(''),[formError,setFormError]=useState('');
   const toast=useToast();
 
-  const load=async()=>{setLoading(true);try{const [f,c]=await Promise.all([api.get('/foods',{params:{...(q&&{q}),...(category&&{category}),...(status&&{status})}}),api.get('/categories',{params:{status:'ACTIVE'}})]);setRows(f.data.data.foods||[]);setCats(c.data.data.categories||[]);setError('')}catch(e){setError(errorMessage(e))}finally{setLoading(false)}};
-  useEffect(()=>{const t=setTimeout(load,250);return()=>clearTimeout(t)},[q,category,status]);
+  const load=useCallback(async()=>{setLoading(true);try{logs.info('Loading food items',{q,category,status});const [f,c]=await Promise.all([api.get('/foods',{params:{...(q&&{q}),...(category&&{category}),...(status&&{status})}}),api.get('/categories',{params:{status:'ACTIVE'}})]);setRows(f.data.data.foods||[]);setCats(c.data.data.categories||[]);setError('');logs.info('Food items loaded',{count:f.data.data.foods?.length||0})}catch(e){const message=errorMessage(e);logs.error('Food items load failed',{message});setError(message)}finally{setLoading(false)}},[q,category,status]);
+  useEffect(()=>{const t=setTimeout(load,250);return()=>clearTimeout(t)},[load]);
 
   const beginAdd=()=>{setEditing(null);setForm(blank);setFormError('');setOpen(true)};
   const beginEdit=(food)=>{setEditing(food);setForm(toForm(food));setFormError('');setOpen(true)};
   const close=()=>{if(!busy){setOpen(false);setEditing(null);setForm(blank);setFormError('')}};
-  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');const price=nonNegativeNumber(form.price);if(price===null){const message='Enter a valid price of 0 or more.';setFormError(message);toast(message,'error');return}if(!form.category){const message='Select an active category.';setFormError(message);toast(message,'error');return}setBusy(true);try{const payload={name:form.name.trim(),description:form.description.trim(),price,category:form.category,status:form.status,image:form.image.trim()};if(editing){await api.put(`/foods/${idOf(editing)}`,payload);toast('Food updated')}else{await api.post('/foods',payload);toast('Food added')}close();await load()}catch(e){const message=errorMessage(e);setFormError(message);toast(message,'error')}finally{setBusy(false)}};
+  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');const price=nonNegativeNumber(form.price);if(price===null){const message='Enter a valid price of 0 or more.';setFormError(message);toast(message,'error');return}if(!form.category){const message='Select an active category.';setFormError(message);toast(message,'error');return}setBusy(true);try{logs.info('Saving food item',{editing:Boolean(editing)});const payload={name:form.name.trim(),description:form.description.trim(),price,category:form.category,status:form.status,image:form.image.trim()};if(editing){await api.put(`/foods/${idOf(editing)}`,payload);toast('Food updated')}else{await api.post('/foods',payload);toast('Food added')}logs.info('Food item saved',{editing:Boolean(editing)});close();await load()}catch(e){const message=errorMessage(e);logs.error('Food item save failed',{message});setFormError(message);toast(message,'error')}finally{setBusy(false)}};
 
   const cols=[
     {key:'name',label:'Food Name',render:r=><div className="food-cell"><div className="food-thumb"><FoodImage src={r.image} alt={`${r.name} food`} /></div><div><strong>{r.name}</strong>{r.description&&<div className="subtext food-description">{r.description}</div>}</div></div>},
@@ -34,7 +36,7 @@ export default function FoodsPage(){
   ];
 
   return <>
-    <PageHeader title="Foods / Menu" description="Manage menu items, categories and authoritative selling prices." actions={<button className="btn btn-primary" onClick={beginAdd}><Plus size={17}/>Add Food</button>}/>
+    <PageHeader title="Foods / Menu" description="Manage menu items, categories and authoritative selling prices." actions={<><Link className="btn" to="/categories">Manage Categories</Link><button className="btn btn-primary" onClick={beginAdd}><Plus size={17}/>Add Food</button></>}/>
     <div className="card table-card">
       <div className="table-toolbar foods-toolbar">
         <div className="search-box"><Search size={17}/><input placeholder="Search foods" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search foods"/></div>

@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import {Pencil,Plus,Search,Trash2} from 'lucide-react';
 import api from '../services/api';
 import {errorMessage,idOf} from '../utils/format';
@@ -8,18 +8,19 @@ import {useToast} from '../context/ToastContext';
 
 const blank={name:'',description:'',status:'ACTIVE'};
 const payloadOf=form=>({name:form.name.trim(),description:form.description.trim(),status:form.status});
+const logs=console;
 
 export default function CategoriesPage(){
   const [rows,setRows]=useState([]);const [loading,setLoading]=useState(true);const [q,setQ]=useState('');const [status,setStatus]=useState('');
   const [open,setOpen]=useState(false);const [editing,setEditing]=useState(null);const [form,setForm]=useState(blank);const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');const [formError,setFormError]=useState('');const [confirming,setConfirming]=useState(null);const toast=useToast();
-  const load=async()=>{setLoading(true);setError('');try{const params={};if(q.trim())params.q=q.trim();if(status)params.status=status;const r=await api.get('/categories',{params});setRows(r.data.data.categories||[])}catch(e){setError(errorMessage(e))}finally{setLoading(false)}};
-  useEffect(()=>{const t=setTimeout(load,250);return()=>clearTimeout(t)},[q,status]);
+  const load=useCallback(async()=>{setLoading(true);setError('');try{logs.info('Loading food categories',{q,status});const params={};if(q.trim())params.q=q.trim();if(status)params.status=status;const r=await api.get('/categories',{params});setRows(r.data.data.categories||[]);logs.info('Food categories loaded',{count:r.data.data.categories?.length||0})}catch(e){const message=errorMessage(e);logs.error('Food categories load failed',{message});setError(message)}finally{setLoading(false)}},[q,status]);
+  useEffect(()=>{const t=setTimeout(load,250);return()=>clearTimeout(t)},[load]);
   const startAdd=()=>{setEditing(null);setForm(blank);setFormError('');setOpen(true)};
   const startEdit=row=>{setEditing(row);setForm({name:row.name||'',description:row.description||'',status:row.status||'ACTIVE'});setFormError('');setOpen(true)};
   const close=()=>{if(busy)return;setOpen(false);setEditing(null);setFormError('')};
-  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');setBusy(true);try{const payload=payloadOf(form);const r=editing?await api.put(`/categories/${idOf(editing)}`,payload):await api.post('/categories',payload);toast(r.data?.message||`Category ${editing?'updated':'created'}`);close();await load()}catch(e){const message=errorMessage(e);setFormError(message);toast(message,'error')}finally{setBusy(false)}};
-  const remove=async()=>{if(!confirming)return;setBusy(true);try{const r=await api.delete(`/categories/${idOf(confirming)}`);toast(r.data?.message||'Category deleted or deactivated');setConfirming(null);await load()}catch(e){toast(errorMessage(e),'error');setConfirming(null)}finally{setBusy(false)}};
+  const submit=async e=>{e.preventDefault();if(busy)return;setFormError('');setBusy(true);try{logs.info('Saving food category',{editing:Boolean(editing)});const payload=payloadOf(form);const r=editing?await api.put(`/categories/${idOf(editing)}`,payload):await api.post('/categories',payload);logs.info('Food category saved',{editing:Boolean(editing)});toast(r.data?.message||`Category ${editing?'updated':'created'}`);close();await load()}catch(e){const message=errorMessage(e);logs.error('Food category save failed',{message});setFormError(message);toast(message,'error')}finally{setBusy(false)}};
+  const remove=async()=>{if(!confirming)return;setBusy(true);try{logs.info('Deleting or deactivating food category',{categoryId:idOf(confirming)});const r=await api.delete(`/categories/${idOf(confirming)}`);logs.info('Food category delete/deactivate completed');toast(r.data?.message||'Category deleted or deactivated');setConfirming(null);await load()}catch(e){const message=errorMessage(e);logs.error('Food category delete/deactivate failed',{message});toast(message,'error');setConfirming(null)}finally{setBusy(false)}};
   const cols=[
     {key:'name',label:'Category',render:r=><strong>{r.name}</strong>},
     {key:'description',label:'Description',render:r=><span className="category-description">{r.description||'—'}</span>},

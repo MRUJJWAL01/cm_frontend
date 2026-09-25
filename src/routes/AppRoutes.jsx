@@ -25,7 +25,9 @@ import GasPage from '../pages/GasPage.jsx';
 import ConsumptionPage from '../pages/ConsumptionPage.jsx';
 import ExpensesPage from '../pages/ExpensesPage.jsx';
 import DailyClosingPage from '../pages/DailyClosingPage.jsx';
-import {isAdmin} from '../utils/access';
+import FoodsPage from '../pages/FoodsPage.jsx';
+import CategoriesPage from '../pages/CategoriesPage.jsx';
+import {isAdmin,isOperational} from '../utils/access';
 
 function SessionGate() {
   const { ready } = useAuth();
@@ -44,6 +46,13 @@ function AdminOnly({children}) {
   const {user}=useAuth();
   const allowed=isAdmin(user);
   useEffect(()=>{const logs=console;if(allowed)logs.info('Admin page access allowed');else logs.error('Admin page access denied')},[allowed]);
+  return allowed?children:<Navigate to="/dashboard" replace/>;
+}
+
+function OperationalOnly({children}) {
+  const {user}=useAuth();
+  const allowed=isOperational(user);
+  useEffect(()=>{const logs=console;if(allowed)logs.info('Operational page access allowed');else logs.error('Operational page access denied')},[allowed]);
   return allowed?children:<Navigate to="/dashboard" replace/>;
 }
 
@@ -66,6 +75,8 @@ export default function AppRoutes() {
         <Route path="/gas" element={<GasPage />} />
         <Route path="/consumption" element={<ConsumptionPage />} />
         <Route path="/expenses" element={<ExpensesPage />} />
+        <Route path="/foods" element={<OperationalOnly><FoodsPage /></OperationalOnly>} />
+        <Route path="/categories" element={<OperationalOnly><CategoriesPage /></OperationalOnly>} />
         <Route path="/daily-closing" element={<DailyClosingPage />} />
         <Route path="/daily-sales" element={<DailySalesPage />} />
         <Route path="/reports" element={<ReportsPage />} />
