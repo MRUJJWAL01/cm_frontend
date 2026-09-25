@@ -1,6 +1,6 @@
 import {clearAllDrafts} from '../utils/canteenDraft';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { allowSessionRefresh, invalidateSession, refreshAccessToken, setAccessToken, setSessionExpiredHandler } from '../services/api';
+import { allowSessionRefresh, invalidateSession, refreshAccessToken, setAccessToken, setRecoveryRefreshToken, setSessionExpiredHandler } from '../services/api';
 import { authApi } from '../services/domainApi';
 
 const AuthContext = createContext(null);
@@ -50,6 +50,7 @@ export function AuthProvider({ children }) {
     const data = response.data?.data;
     if (!data?.accessToken || !data?.user) throw new Error('Invalid login response from server');
     setAccessToken(data.accessToken);
+    setRecoveryRefreshToken(data.refreshToken || '');
     setUser(data.user);
     return data.user;
   }, []);

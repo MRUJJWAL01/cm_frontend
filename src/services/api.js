@@ -38,9 +38,23 @@ let accessToken = null;
 let refreshPromise = null;
 let refreshBlocked = false;
 let onSessionExpired = null;
+const RECOVERY_REFRESH_TOKEN_KEY = 'krishnaFacility.refreshToken';
 
 export const setAccessToken = (token) => { accessToken = token || null; if (accessToken) refreshBlocked = false; };
-export const invalidateSession = () => { accessToken = null; refreshBlocked = true; };
+export const setRecoveryRefreshToken = (token) => {
+  try {
+    if (token) localStorage.setItem(RECOVERY_REFRESH_TOKEN_KEY, token);
+    else localStorage.removeItem(RECOVERY_REFRESH_TOKEN_KEY);
+    console.info('Refresh recovery token state updated');
+  } catch (error) {
+    console.error('Refresh recovery token storage failed', { message: error?.message });
+  }
+};
+export const getRecoveryRefreshToken = () => {
+  try { return localStorage.getItem(RECOVERY_REFRESH_TOKEN_KEY) || ''; }
+  catch (error) { console.error('Refresh recovery token read failed', { message: error?.message }); return ''; }
+};
+export const invalidateSession = () => { accessToken = null; refreshBlocked = true; setRecoveryRefreshToken(''); };
 export const allowSessionRefresh = () => { refreshBlocked = false; };
 export const getAccessToken = () => accessToken;
 export const setSessionExpiredHandler = (handler) => { onSessionExpired = handler; };
@@ -78,11 +92,14 @@ export async function refreshAccessToken() {
   }
   // All requests that discover the same expired token share one refresh call.
   if (!refreshPromise) {
-    refreshPromise = api.post('/auth/refresh', undefined, { _skipAuthHeader: true })
+    const recoveryToken = getRecoveryRefreshToken();
+    refreshPromise = api.post('/auth/refresh', recoveryToken ? { refreshToken: recoveryToken } : undefined, { _skipAuthHeader: true })
       .then((response) => {
         const token = response.data?.data?.accessToken;
         if (!token) throw new Error('Refresh response did not include an access token');
         setAccessToken(token);
+        if (response.data?.data?.refreshToken) setRecoveryRefreshToken(response.data.data.refreshToken);
+        console.info('Access token refreshed');
         return token;
       })
       .catch((error) => {

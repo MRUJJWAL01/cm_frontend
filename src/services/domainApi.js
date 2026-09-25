@@ -1,6 +1,6 @@
-import api from './api';
+import api,{getRecoveryRefreshToken} from './api';
 
-export const authApi={login:(body)=>api.post('/auth/login',body),refresh:()=>api.post('/auth/refresh',undefined,{_skipAuthHeader:true}),logout:()=>api.post('/auth/logout'),me:()=>api.get('/auth/me'),changePassword:(body)=>api.post('/auth/change-password',body),forgotPassword:(body)=>api.post('/auth/forgot-password',body),resetPassword:(body)=>api.post('/auth/reset-password',body)};
+export const authApi={login:(body)=>api.post('/auth/login',body),refresh:()=>{const refreshToken=getRecoveryRefreshToken();return api.post('/auth/refresh',refreshToken?{refreshToken}:undefined,{_skipAuthHeader:true})},logout:()=>{const refreshToken=getRecoveryRefreshToken();return api.post('/auth/logout',refreshToken?{refreshToken}:undefined)},me:()=>api.get('/auth/me'),changePassword:(body)=>api.post('/auth/change-password',body),forgotPassword:(body)=>api.post('/auth/forgot-password',body),resetPassword:(body)=>api.post('/auth/reset-password',body)};
 export const foodsApi={list:(params)=>api.get('/foods',{params}),create:(body)=>api.post('/foods',body),update:(id,body)=>api.put(`/foods/${id}`,body)};
 export const categoriesApi={list:(params)=>api.get('/categories',{params}),create:(body)=>api.post('/categories',body),update:(id,body)=>api.put(`/categories/${id}`,body),remove:(id)=>api.delete(`/categories/${id}`)};
 export const membersApi={list:(params)=>api.get('/members',{params}),create:(body)=>api.post('/members',body),update:(id,body)=>api.put(`/members/${id}`,body)};
