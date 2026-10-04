@@ -274,17 +274,26 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .sales-rate-group{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
 .sales-rate-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .sales-rate-heading h3{margin:0}
+.sales-menu-note{margin:4px 0 0;color:var(--muted);font-size:11px}
 .sales-rate-header,.sales-rate-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(80px,.8fr) minmax(110px,1fr) minmax(180px,1.4fr) 36px;gap:12px;align-items:center}
+.sales-rate-header.sales-menu-grid,.sales-rate-row.sales-menu-grid{grid-template-columns:minmax(190px,1.5fr) minmax(95px,.7fr) minmax(80px,.6fr) minmax(110px,.8fr) minmax(180px,1.2fr) 36px}
 .sales-rate-header{font-size:12px;color:var(--muted);font-weight:700;padding-bottom:8px}
 .sales-rate-row{padding:10px 0;border-top:1px solid var(--border)}
 .sales-rate-row label{min-width:0;display:grid;gap:4px}
-.sales-rate-row label>span,.sales-rate-amount>span{font-size:11px;color:var(--muted)}
+.sales-rate-row label>span,.sales-food-search>span,.sales-rate-amount>span{font-size:11px;color:var(--muted)}
 .sales-rate-row input,.sales-rate-row select{width:100%;min-width:0;height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 8px;background:#fff;color:var(--text)}
+.sales-rate-row input[readonly]{background:#f7f9fc;color:#475467}
+.sales-food-search{position:relative;min-width:0;display:grid;gap:4px;z-index:3}
+.sales-food-results{position:absolute;top:100%;left:0;right:0;margin-top:4px;max-height:230px;overflow:auto;background:#fff;border:1px solid var(--border-strong);border-radius:9px;box-shadow:0 12px 30px rgba(16,24,40,.16);z-index:20;padding:4px}
+.sales-food-results button{width:100%;min-height:44px;border:0;border-radius:7px;background:#fff;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;color:var(--text)}
+.sales-food-results button:hover,.sales-food-results button:focus{background:var(--primary-soft);outline:0}
+.sales-food-results button span{display:grid;min-width:0}.sales-food-results button strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sales-food-results button small{color:var(--muted)}.sales-food-results button b{color:var(--primary);white-space:nowrap}
+.sales-food-empty{padding:12px;color:var(--muted);font-size:12px;text-align:center}
 .sales-rate-amount{display:grid;gap:4px}
 .sales-rate-amount small{color:var(--muted)}
 .sales-rate-subtotal{text-align:right;padding-top:10px;border-top:1px solid var(--border)}
-.sales-payment-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
-@media(max-width:760px){.sales-rate-header{display:none}.sales-rate-row{grid-template-columns:1fr 1fr}.sales-rate-row>.icon-btn{grid-column:2;justify-self:end}.sales-payment-summary{grid-template-columns:1fr 1fr}.daily-sales-body{padding:10px}}
+.sales-payment-summary{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+@media(max-width:760px){.sales-rate-header{display:none}.sales-rate-row,.sales-rate-row.sales-menu-grid{grid-template-columns:1fr 1fr}.sales-rate-row>.icon-btn{grid-column:2;justify-self:end}.sales-payment-summary{grid-template-columns:1fr 1fr}.daily-sales-body{padding:10px}}
 
 /* The sales register has no panel padding; cancel the shared full-bleed table offsets. */
 .daily-sales-register>.table-shell{margin-inline:0;width:100%;border-top:1px solid var(--border)}
@@ -292,7 +301,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .daily-sales-register .record-count{white-space:nowrap;align-self:end;min-height:38px;display:flex;align-items:center;font-size:13px;color:var(--muted)}
 .daily-sales-register table{min-width:760px}
 .daily-sales-register th,.daily-sales-register td{padding:14px 20px}
-.daily-sales-register th:nth-child(n+2):nth-child(-n+5),.daily-sales-register td:nth-child(n+2):nth-child(-n+5){text-align:right;font-variant-numeric:tabular-nums}
+.daily-sales-register th:nth-child(n+2):nth-child(-n+6),.daily-sales-register td:nth-child(n+2):nth-child(-n+6){text-align:right;font-variant-numeric:tabular-nums}
 .daily-sales-register th:last-child,.daily-sales-register td:last-child{text-align:right;width:140px}
 .daily-sales-register td:first-child{color:var(--strong);font-weight:600}
 .daily-sales-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;background:#fff}
