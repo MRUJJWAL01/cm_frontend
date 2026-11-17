@@ -11,7 +11,7 @@ import {useToast} from '../context/ToastContext';
 const logs=console;
 const CATEGORIES=['Breakfast','Lunch','Snacks','Dinner','Extra Food','Other'];
 const FOOD_ITEM_CATEGORY='Other';
-const MODES=[['CASH','Cash'],['BTC','BTC'],['STC','STC (Monthly Payment)'],['OTHER','Other']];
+const MODES=[['CASH','Cash'],['UPI','UPI'],['BTC','BTC'],['STC','STC (Monthly Payment)'],['OTHER','Other']];
 const today=()=>new Date().toISOString().slice(0,10);
 let rowSequence=0;
 const blankRow=category=>({key:`sales-row-${++rowSequence}`,foodId:'',itemName:'',category,rate:'',quantity:'',paymentMode:'CASH'});
@@ -32,7 +32,7 @@ const rowAmount=row=>{
 };
 const preview=row=>{try{return rowAmount(row)}catch{return 0}};
 const display=value=>money(Number(value||0)/100);
-const modeLabel=mode=>mode==='BILL_TO_COMPANY'?'BTC':mode==='STC'?'STC (Monthly Payment)':mode==='OTHER'?'Other':'Cash';
+const modeLabel=mode=>mode==='UPI'?'UPI':mode==='BILL_TO_COMPANY'?'BTC':mode==='STC'?'STC (Monthly Payment)':mode==='OTHER'?'Other':'Cash';
 
 export default function DailySalesPage(){
  const push=useToast(),runOnce=useSubmissionLock();
@@ -47,7 +47,7 @@ export default function DailySalesPage(){
  const searchFood=(key,value)=>setForm(f=>({...f,entries:f.entries.map(row=>row.key===key?{...row,foodId:'',itemName:value,rate:'',isHistorical:false,legacyAmount:null}:row)}));
  const foodMatches=value=>{const term=String(value||'').trim().toLowerCase();if(!term)return[];return menuItems.filter(food=>`${food.name} ${food.category?.name||''}`.toLowerCase().includes(term)).slice(0,8)};
  const remove=key=>setForm(f=>({...f,entries:f.entries.filter(row=>row.key!==key)}));
- const totals=useMemo(()=>form.entries.reduce((a,row)=>{const value=preview(row);a[row.paymentMode]+=value;a.total+=value;return a},{CASH:0,BTC:0,STC:0,OTHER:0,total:0}),[form.entries]);
+ const totals=useMemo(()=>form.entries.reduce((a,row)=>{const value=preview(row);a[row.paymentMode]+=value;a.total+=value;return a},{CASH:0,UPI:0,BTC:0,STC:0,OTHER:0,total:0}),[form.entries]);
  const begin=()=>{setEditing(null);setActiveFoodSearch(null);setForm(blank());setFormError('');setOpen(true)};
  const edit=sale=>{
   const entries=(sale.entries||[]).map(row=>({...blankRow(row.category),foodId:row.foodId||'',itemName:row.itemName||row.category,rate:row.rate==null?'':String(Number(row.rate)/100),quantity:row.quantity==null?'':String(row.quantity),paymentMode:row.channel==='BILL_TO_COMPANY'?'BTC':row.channel,legacyAmount:row.rate==null?Number(row.amount):null,isHistorical:!row.foodId,notes:row.notes}));
@@ -75,7 +75,7 @@ export default function DailySalesPage(){
  const filtered=useMemo(()=>sales.filter(row=>[row.saleDate,row.notes,...(row.entries||[]).map(e=>`${e.itemName||e.category} ${e.category} ${modeLabel(e.channel)}`)].join(' ').toLowerCase().includes(query.trim().toLowerCase())),[sales,query]);
  const totalPages=Math.max(1,Math.ceil(filtered.length/pageSize)),safePage=Math.min(page,totalPages);
  useEffect(()=>{setPage(1)},[query,pageSize]);
- const cols=[{key:'saleDate',label:'Date',render:r=>String(r.saleDate).slice(0,10)},{key:'cash',label:'Cash',render:r=>display(r.totals?.cash)},{key:'btc',label:'BTC',render:r=>display(r.totals?.billToCompany)},{key:'stc',label:'STC (Monthly Payment)',render:r=>display(r.totals?.stc)},{key:'other',label:'Other',render:r=>display(r.totals?.other)},{key:'total',label:'Total',render:r=><strong>{display(r.totals?.total)}</strong>},{key:'actions',label:'Action',render:r=><RowActions label="Sales actions" items={[{label:'View',onClick:()=>setViewing(r)},{label:'Edit',onClick:()=>edit(r)}]}/>}];
+ const cols=[{key:'saleDate',label:'Date',render:r=>String(r.saleDate).slice(0,10)},{key:'cash',label:'Cash',render:r=>display(r.totals?.cash)},{key:'upi',label:'UPI',render:r=>display(r.totals?.upi)},{key:'btc',label:'BTC',render:r=>display(r.totals?.billToCompany)},{key:'stc',label:'STC (Monthly Payment)',render:r=>display(r.totals?.stc)},{key:'other',label:'Other',render:r=>display(r.totals?.other)},{key:'total',label:'Total',render:r=><strong>{display(r.totals?.total)}</strong>},{key:'actions',label:'Action',render:r=><RowActions label="Sales actions" items={[{label:'View',onClick:()=>setViewing(r)},{label:'Edit',onClick:()=>edit(r)}]}/>}];
  if(loading&&!sales.length)return <Loading label="Loading daily sales..."/>;
  return <><PageHeader title="Daily Sales" actions={<><button className="btn" onClick={load} disabled={loading}><RefreshCw size={16}/>Refresh</button><button className="btn btn-primary" onClick={begin}>Add Daily Sales</button></>}/>{error&&<ErrorState message={error} onRetry={load}/>}
  <section className="panel operational-register daily-sales-register"><div className="stock-filter-grid register-filter-grid daily-sales-filters"><label className="stock-search"><span>Search</span><div><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Date, food item or payment mode"/></div></label><label><span>Rows</span><select value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><span className="record-count">{filtered.length} {filtered.length===1?'record':'records'}</span></div><DataTable label="Daily sales register" columns={cols} rows={filtered.slice((safePage-1)*pageSize,safePage*pageSize)} loading={loading} emptyTitle="No daily sales found"/><div className="daily-sales-pagination"><span>{filtered.length?((safePage-1)*pageSize)+1:0}-{Math.min(safePage*pageSize,filtered.length)} of {filtered.length} records</span><nav className="daily-sales-pagination-controls" aria-label="Daily sales pagination"><button type="button" className="btn btn-sm" disabled={safePage<=1} onClick={()=>setPage(safePage-1)}>Previous</button><span aria-live="polite">Page {safePage} of {totalPages}</span><button type="button" className="btn btn-sm" disabled={safePage>=totalPages} onClick={()=>setPage(safePage+1)}>Next</button></nav></div></section>
@@ -87,5 +87,5 @@ export default function DailySalesPage(){
 
 function SalesDetails({sale,onClose}){
  const columns=[{key:'itemName',label:'Food Item',render:r=>r.itemName||r.category},{key:'category',label:'Category'},{key:'rate',label:'Rate',render:r=>r.rate==null?'Not recorded':display(r.rate)},{key:'quantity',label:'Qty',render:r=>r.quantity??'Not recorded'},{key:'amount',label:'Amount',render:r=>display(r.amount)},{key:'channel',label:'Payment Mode',render:r=>modeLabel(r.channel)}];
- return <Modal title="View Daily Sales" onClose={onClose} wide footer={<button type="button" className="btn" onClick={onClose}>Close</button>}><p><strong>Date:</strong> {String(sale.saleDate).slice(0,10)}</p>{sale.notes&&<p>{sale.notes}</p>}<DataTable label="Daily sales details" columns={columns} rows={sale.entries||[]}/><aside className="daily-sales-summary sales-payment-summary">{[['cash','Cash'],['billToCompany','BTC'],['stc','STC (Monthly Payment)'],['other','Other'],['total','Total']].map(([key,label])=><div key={key}><span>{label}</span><strong>{display(sale.totals?.[key])}</strong></div>)}</aside></Modal>;
+ return <Modal title="View Daily Sales" onClose={onClose} wide footer={<button type="button" className="btn" onClick={onClose}>Close</button>}><p><strong>Date:</strong> {String(sale.saleDate).slice(0,10)}</p>{sale.notes&&<p>{sale.notes}</p>}<DataTable label="Daily sales details" columns={columns} rows={sale.entries||[]}/><aside className="daily-sales-summary sales-payment-summary">{[['cash','Cash'],['upi','UPI'],['billToCompany','BTC'],['stc','STC (Monthly Payment)'],['other','Other'],['total','Total']].map(([key,label])=><div key={key}><span>{label}</span><strong>{display(sale.totals?.[key])}</strong></div>)}</aside></Modal>;
 }
