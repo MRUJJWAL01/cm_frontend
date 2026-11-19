@@ -60,7 +60,8 @@ export default function DailySalesPage(){
    const entries=form.entries.filter(row=>row.rate!==''||row.quantity!==''||row.legacyAmount!=null||(row.category===FOOD_ITEM_CATEGORY&&row.foodId)).map(row=>{
     const amount=rowAmount(row);
     if(row.legacyAmount!=null&&row.rate===''&&row.quantity==='')return {category:row.category,itemName:row.itemName,channel:row.paymentMode==='BTC'?'BILL_TO_COMPANY':row.paymentMode,amount,rate:null,quantity:null,notes:row.notes};
-    if(row.category===FOOD_ITEM_CATEGORY&&!row.foodId&&!row.isHistorical)throw new Error('Select a food menu item for every Other sales row.');
+    if(row.category===FOOD_ITEM_CATEGORY&&!String(row.itemName||'').trim())throw new Error('Enter a food item name for every Other sales row.');
+    if(row.category===FOOD_ITEM_CATEGORY&&!row.foodId)logs.info('Saving Other sales row with a manually entered food item',{itemName:row.itemName});
     if(row.category===FOOD_ITEM_CATEGORY&&row.foodId&&!menuItems.some(food=>food.id===row.foodId))throw new Error(`${row.itemName} is inactive or unavailable. Select an active food item.`);
     if(row.rate===''||row.quantity==='')throw new Error(`Enter quantity for ${row.itemName||'the selected food item'}.`);
     return {foodId:row.category===FOOD_ITEM_CATEGORY?(row.foodId||undefined):undefined,itemName:row.category===FOOD_ITEM_CATEGORY?row.itemName:undefined,category:row.category,paymentMode:row.paymentMode,rate:paisa(row.rate),quantity:Number(row.quantity),amount,notes:row.notes};
