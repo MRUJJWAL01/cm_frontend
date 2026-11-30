@@ -24,6 +24,7 @@ import {
   CalendarCheck2,
   UtensilsCrossed,
   Tags,
+  HandCoins,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { isAdmin } from "../utils/access";
@@ -62,7 +63,7 @@ const groups = [
     ],
   },
  
-  { label: "Suppliers", items: [["/suppliers", "Suppliers", Truck]] },
+  { label: "Suppliers", items: [["/suppliers", "Suppliers", Truck], ["/vendor-payments", "Vendor Payments", HandCoins]] },
 ];
 const flat = groups.flatMap((g) => g.items);
 const routeMatches = (path, to) => path === to || path.startsWith(`${to}/`);

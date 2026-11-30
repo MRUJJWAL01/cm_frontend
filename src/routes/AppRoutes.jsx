@@ -27,6 +27,7 @@ import ExpensesPage from '../pages/ExpensesPage.jsx';
 import DailyClosingPage from '../pages/DailyClosingPage.jsx';
 import FoodsPage from '../pages/FoodsPage.jsx';
 import CategoriesPage from '../pages/CategoriesPage.jsx';
+import VendorPaymentsPage from '../pages/VendorPaymentsPage.jsx';
 import {isAdmin,isOperational} from '../utils/access';
 
 function SessionGate() {
@@ -85,6 +86,7 @@ export default function AppRoutes() {
         <Route path="/contracts" element={<AdminOnly><ContractsPage /></AdminOnly>} />
         <Route path="/managers" element={<AdminOnly><ManagersPage /></AdminOnly>} />
         <Route path="/suppliers" element={<SuppliersPage />} />
+        <Route path="/vendor-payments" element={<OperationalOnly><VendorPaymentsPage /></OperationalOnly>} />
         <Route path="/purchases" element={<PurchasesPage />} />
         <Route path="/purchases/new" element={<CreatePurchasePage />} />
         <Route path="/purchases/:id" element={<PurchaseDetailPage />} />

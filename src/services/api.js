@@ -31,7 +31,7 @@ const tinyHash = (text) => {
 const newRequestKey = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 const criticalMutation = (method, url) => {
   if (!['post','put','patch','delete'].includes(String(method || '').toLowerCase())) return false;
-  return [/^\/canteens(?:\/|$)/,/^\/contracts(?:\/|$)/,/^\/purchases(?:\/|$)/,/^\/ingredients\/(receive|adjust|wastage)(?:\/|$)/,/^\/consumption(?:\/|$)/,/^\/daily-sales(?:\/|$)/,/^\/expenses(?:\/|$)/,/^\/(?:managers|staff|suppliers)(?:\/|$)/,/^\/auth\/(forgot-password|reset-password|change-password)(?:\/|$)/,/^\/gas(?:\/|$)/].some((r) => r.test(String(url || '')));
+  return [/^\/canteens(?:\/|$)/,/^\/contracts(?:\/|$)/,/^\/purchases(?:\/|$)/,/^\/vendor-payments(?:\/|$)/,/^\/ingredients\/(receive|adjust|wastage)(?:\/|$)/,/^\/consumption(?:\/|$)/,/^\/daily-sales(?:\/|$)/,/^\/expenses(?:\/|$)/,/^\/(?:managers|staff|suppliers)(?:\/|$)/,/^\/auth\/(forgot-password|reset-password|change-password)(?:\/|$)/,/^\/gas(?:\/|$)/].some((r) => r.test(String(url || '')));
 };
 
 let activeCanteenId = null;
