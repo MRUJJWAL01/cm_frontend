@@ -1,10 +1,12 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
-import {HandCoins,RefreshCw} from 'lucide-react';
+import {Eye,HandCoins,RefreshCw,RotateCcw} from 'lucide-react';
 import {vendorPaymentsApi} from '../services/domainApi';
-import {ErrorState,Loading,Modal} from '../components/UI';
+import {Badge,ErrorState,Loading,Modal} from '../components/UI';
 import {useToast} from '../context/ToastContext';
+import {useAuth} from '../context/AuthContext';
 import {errorMessage,formatDate} from '../utils/format';
 import {useSubmissionLock} from '../utils/submission';
+import {isAdmin} from '../utils/access';
 
 const logs=console;
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
@@ -20,11 +22,12 @@ const toPaisa=value=>{
 };
 
 export default function VendorPaymentsPage(){
- const toast=useToast(),runOnce=useSubmissionLock();
+ const toast=useToast(),runOnce=useSubmissionLock(),{user}=useAuth(),canReverse=isAdmin(user);
  const [summary,setSummary]=useState({supplierCount:0,totalOutstandingPaisa:0,overduePaisa:0});
  const [suppliers,setSuppliers]=useState([]),[payments,setPayments]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const [open,setOpen]=useState(false),[supplierId,setSupplierId]=useState(''),[supplier,setSupplier]=useState(null),[purchases,setPurchases]=useState([]),[purchaseLoading,setPurchaseLoading]=useState(false);
  const [allocations,setAllocations]=useState({}),[paymentDate,setPaymentDate]=useState(today()),[mode,setMode]=useState('BANK_TRANSFER'),[reference,setReference]=useState(''),[notes,setNotes]=useState(''),[saving,setSaving]=useState(false),[formError,setFormError]=useState('');
+ const [detailOpen,setDetailOpen]=useState(false),[detail,setDetail]=useState(null),[detailLoading,setDetailLoading]=useState(false),[detailError,setDetailError]=useState(''),[reverseReason,setReverseReason]=useState(''),[reversing,setReversing]=useState(false);
  const load=useCallback(async()=>{
   setLoading(true);setError('');
   try{
@@ -70,6 +73,20 @@ export default function VendorPaymentsPage(){
    }catch(requestError){const message=errorMessage(requestError);logs.error('Vendor payment creation failed',{message});setFormError(message)}finally{setSaving(false)}
   });
  };
+ const openDetails=async paymentId=>{
+  setDetailOpen(true);setDetail(null);setDetailError('');setReverseReason('');setDetailLoading(true);
+  try{const response=await vendorPaymentsApi.get(paymentId);setDetail(response.data?.data?.payment||null);logs.info('Vendor payment details loaded',{paymentId})}
+  catch(requestError){const message=errorMessage(requestError);logs.error('Vendor payment detail loading failed',{paymentId,message});setDetailError(message)}finally{setDetailLoading(false)}
+ };
+ const reversePayment=async event=>{
+  event.preventDefault();
+  if(!detail||reverseReason.trim().length<3){setDetailError('Enter a reversal reason.');return}
+  await runOnce(async()=>{
+   setReversing(true);setDetailError('');
+   try{const response=await vendorPaymentsApi.reverse(detail.id,{reason:reverseReason.trim()}),updated=response.data?.data?.payment;setDetail(updated);setReverseReason('');logs.info('Vendor payment reversed',{paymentId:detail.id,reversalNo:response.data?.data?.reversal?.vendorPaymentReversalNo});toast('Vendor payment reversed');await load()}
+   catch(requestError){const message=errorMessage(requestError);logs.error('Vendor payment reversal failed',{paymentId:detail.id,message});setDetailError(message)}finally{setReversing(false)}
+  });
+ };
  if(loading)return <Loading label="Loading vendor payments…"/>;
  if(error)return <ErrorState message={error} onRetry={load}/>;
  return <div className="vendor-payments-page">
@@ -85,7 +102,7 @@ export default function VendorPaymentsPage(){
   </section>
   <section className="panel vendor-payment-panel">
    <div className="panel-head"><h2>Recent Payments</h2></div>
-   {payments.length?<div className="table-shell"><table><thead><tr><th>Payment</th><th>Date</th><th>Supplier</th><th>Mode</th><th>Reference</th><th>Amount</th></tr></thead><tbody>{payments.map(row=><tr key={row.id}><td><strong>{row.vendorPaymentNo}</strong></td><td>{formatDate(row.paymentDate)}</td><td>{row.supplier}</td><td>{row.mode.replaceAll('_',' ')}</td><td>{row.reference||'—'}</td><td><strong>{paisa(row.amountPaisa)}</strong></td></tr>)}</tbody></table></div>:<div className="vendor-payment-empty">No payments recorded.</div>}
+   {payments.length?<div className="table-shell"><table><thead><tr><th>Payment</th><th>Date</th><th>Supplier</th><th>Mode</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>{payments.map(row=><tr key={row.id}><td><strong>{row.vendorPaymentNo}</strong></td><td>{formatDate(row.paymentDate)}</td><td>{row.supplier}</td><td>{row.mode.replaceAll('_',' ')}</td><td>{row.reference||'—'}</td><td><strong>{paisa(row.amountPaisa)}</strong></td><td><Badge>{row.status}</Badge></td><td><button className="btn btn-sm" type="button" onClick={()=>openDetails(row.id)}><Eye size={15}/>View</button></td></tr>)}</tbody></table></div>:<div className="vendor-payment-empty">No payments recorded.</div>}
   </section>
   {open&&<Modal wide title="Record Vendor Payment" onClose={()=>!saving&&setOpen(false)} footer={<><strong className="vendor-payment-total">Total {paisa(amountPaisa)}</strong><button className="btn" type="button" onClick={()=>setOpen(false)} disabled={saving}>Cancel</button><button className="btn btn-primary" form="vendor-payment-form" disabled={saving||purchaseLoading}>{saving?'Saving…':'Record Payment'}</button></>}>
    <form id="vendor-payment-form" className="vendor-payment-form" onSubmit={submit}>
@@ -102,6 +119,16 @@ export default function VendorPaymentsPage(){
     </div>
     <label className="vendor-payment-notes"><span>Notes</span><input maxLength="500" value={notes} onChange={event=>setNotes(event.target.value)} disabled={saving}/></label>
    </form>
+  </Modal>}
+  {detailOpen&&<Modal wide title={detail?.vendorPaymentNo||'Vendor Payment'} onClose={()=>!reversing&&setDetailOpen(false)} footer={<><button className="btn" type="button" onClick={()=>setDetailOpen(false)} disabled={reversing}>Close</button>{canReverse&&detail?.status==='POSTED'&&<button className="btn btn-danger" type="submit" form="vendor-reversal-form" disabled={reversing}><RotateCcw size={16}/>{reversing?'Reversing…':'Reverse Payment'}</button>}</>}>
+   {detailLoading?<Loading label="Loading payment…"/>:<div className="vendor-payment-detail">
+    {detailError&&<div className="form-error" role="alert">{detailError}</div>}
+    {detail&&<><div className="vendor-payment-detail-summary"><div><span>Supplier</span><strong>{detail.supplier}</strong></div><div><span>Date</span><strong>{formatDate(detail.paymentDate)}</strong></div><div><span>Mode</span><strong>{detail.mode.replaceAll('_',' ')}</strong></div><div><span>Amount</span><strong>{paisa(detail.amountPaisa)}</strong></div><div><span>Status</span><Badge>{detail.status}</Badge></div><div><span>Reference</span><strong>{detail.reference||'—'}</strong></div></div>
+     <div className="table-shell"><table><thead><tr><th>Purchase</th><th>Invoice</th><th>Allocated</th></tr></thead><tbody>{detail.allocations.map(row=><tr key={row.id}><td><strong>{row.purchaseNo}</strong></td><td>{row.invoiceNo||'—'}</td><td><strong>{paisa(row.amountPaisa)}</strong></td></tr>)}</tbody></table></div>
+     {detail.reversal&&<div className="vendor-reversal-record"><span>Reversal</span><strong>{detail.reversal.vendorPaymentReversalNo}</strong><span>{detail.reversal.reason}</span></div>}
+     {canReverse&&detail.status==='POSTED'&&<form id="vendor-reversal-form" onSubmit={reversePayment}><label className="vendor-payment-notes"><span>Reversal Reason</span><input required minLength="3" maxLength="500" value={reverseReason} onChange={event=>setReverseReason(event.target.value)} disabled={reversing}/></label></form>}
+    </>}
+   </div>}
   </Modal>}
  </div>;
 }
