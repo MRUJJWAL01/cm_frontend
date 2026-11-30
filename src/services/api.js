@@ -186,7 +186,9 @@ export default api;
 
 export const setActiveCanteenId = (id) => { activeCanteenId = id || null; };
 api.interceptors.request.use((config) => {
-  if (activeCanteenId && !String(config.url || '').startsWith('/canteens') && !String(config.url || '').startsWith('/auth')) {
+  const requestedCanteenId = config.headers?.get?.('X-Canteen-ID') || config.headers?.['X-Canteen-ID'];
+  if (requestedCanteenId) console.info('Using explicit canteen scope for request', { url: String(config.url || '') });
+  if (activeCanteenId && !requestedCanteenId && !String(config.url || '').startsWith('/canteens') && !String(config.url || '').startsWith('/auth')) {
     config.headers = config.headers || {};
     config.headers['X-Canteen-ID'] = activeCanteenId;
   }
